@@ -14,20 +14,19 @@ CHAT_ID = os.environ.get('CHAT_ID')
 RSI_PERIOD = 14
 PEAK_ORDER = 5
 LOOKBACK_BARS = 300
-BE_LEVEL = 1.5
+BE_LEVEL = 1.5        # БУ при 1.5R (оптимум по бэктесту)
 MAX_BARS_AGO = 6      # окно {5,6} = 30 мин — ровно под скан каждые 30 мин
-MAX_PRICE_MOVE = 0.5
-MAX_ADVERSE_MOVE = 0.8
+MAX_PRICE_MOVE = 0.5  # пропуск, если цена уже прошла >0.5R в нашу сторону
+MAX_ADVERSE_MOVE = 0.8  # пропуск, если цена ушла >0.8R против нас
 
 FALLBACK_TICKERS = [
     'BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT', 'DOGE/USDT',
     'TON/USDT', 'ADA/USDT', 'AVAX/USDT', 'SHIB/USDT', 'DOT/USDT',
-    'LINK/USDT', 'TRX/USDT', 'POL/USDT', 'BCH/USDT', 'LTC/USDT'   # FIX: MATIC → POL
+    'LINK/USDT', 'TRX/USDT', 'POL/USDT', 'BCH/USDT', 'LTC/USDT'
 ]
 
 def get_top_bybit_tickers(top_n=15):
     try:
-        # FIX: явно spot, чтобы символы были 'BTC/USDT', а не 'BTC/USDT:USDT'
         exchange = ccxt.bybit({'enableRateLimit': True, 'options': {'defaultType': 'spot'}})
         tickers = exchange.fetch_tickers()
         usdt_pairs = {
@@ -41,7 +40,7 @@ def get_top_bybit_tickers(top_n=15):
             reverse=True
         )
         top_tickers = [t[0] for t in sorted_tickers[:top_n]]
-        if not top_tickers:                      # FIX: пустой список → фоллбэк
+        if not top_tickers:
             print("⚠️ Пустой список тикеров, использую фоллбэк")
             return FALLBACK_TICKERS
         print(f"📊 Топ-{top_n} Bybit: {top_tickers}")
@@ -62,7 +61,7 @@ def send_telegram(message):
     payload = {'chat_id': CHAT_ID, 'text': message, 'parse_mode': 'HTML'}
     try:
         r = requests.post(url, json=payload, timeout=10)
-        if r.status_code == 200:                 # FIX: реальная проверка ответа
+        if r.status_code == 200:
             print("✅ Отправлено")
         else:
             print(f"❌ Telegram вернул {r.status_code}: {r.text}")
@@ -168,14 +167,14 @@ def scan_market():
     TICKERS = get_top_bybit_tickers(top_n=15)
     exchange = ccxt.bybit({'enableRateLimit': True, 'options': {'defaultType': 'spot'}})
     all_signals = []
-    seen = set()                                  # FIX: дедупликация
+    seen = set()
 
     for ticker in TICKERS:
         try:
             candles = exchange.fetch_ohlcv(ticker, '15m', limit=LOOKBACK_BARS)
             df = pd.DataFrame(candles, columns=['timestamp', 'Open', 'High', 'Low', 'Close', 'Volume'])
             df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
-            df = df.iloc[:-1].reset_index(drop=True)   # FIX: отбрасываем незакрытую свечу
+            df = df.iloc[:-1].reset_index(drop=True)  # отбрасываем незакрытую свечу
 
             for div in find_divergences(df.copy(), 'bearish') + find_divergences(df.copy(), 'bullish'):
                 key = (ticker, div['direction'], round(div['entry'], 8), round(div['stop'], 8))
@@ -217,7 +216,7 @@ def scan_market():
         send_telegram(message)
 
 if __name__ == '__main__':
-    if not TELEGRAM_TOKEN or not CHAT_ID:        # FIX: явная ошибка при неверных секретах
+    if not TELEGRAM_TOKEN or not CHAT_ID:
         print("❌ TELEGRAM_TOKEN или CHAT_ID не заданы в Secrets!")
         sys.exit(1)
     scan_market()
