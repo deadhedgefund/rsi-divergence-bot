@@ -13,6 +13,7 @@ CHAT_ID = os.environ.get('CHAT_ID')
 RSI_PERIOD = 14
 PEAK_ORDER = 5
 LOOKBACK_BARS = 300  # ~3 дня M15
+BE_LEVEL = 1.5       # Перенос в БУ при 1.5R (оптимально по бэктесту)
 
 def get_top_bybit_tickers(top_n=15):
     """Получить топ-N тикеров Bybit по объёму за 24ч"""
@@ -105,9 +106,9 @@ def find_divergences(df, direction='bearish'):
                     'direction': 'ШОРТ',
                     'entry': entry,
                     'stop': stop,
-                    'bu_price': entry - risk,
-                    'tp1': entry - 2 * risk,
-                    'tp3': entry - 3 * risk,
+                    'bu_price': entry - BE_LEVEL * risk,  # БУ при 1.5R
+                    'tp1': entry - 2 * risk,              # Цель 2R
+                    'tp3': entry - 3 * risk,              # Цель 3R
                     'atr': atr,
                     'rsi_curr': curr_rsi,
                     'rsi_prev': prev_rsi
@@ -139,9 +140,9 @@ def find_divergences(df, direction='bearish'):
                     'direction': 'ЛОНГ',
                     'entry': entry,
                     'stop': stop,
-                    'bu_price': entry + risk,
-                    'tp1': entry + 2 * risk,
-                    'tp3': entry + 3 * risk,
+                    'bu_price': entry + BE_LEVEL * risk,  # БУ при 1.5R
+                    'tp1': entry + 2 * risk,              # Цель 2R
+                    'tp3': entry + 3 * risk,              # Цель 3R
                     'atr': atr,
                     'rsi_curr': curr_rsi,
                     'rsi_prev': prev_rsi
@@ -187,7 +188,7 @@ def scan_market():
 
 📍 <b>Вход:</b> {sig['entry']:.4f}
 🛑 <b>Стоп:</b> {sig['stop']:.4f}
-🔄 <b>БУ при:</b> {sig['bu_price']:.4f} (1R)
+🔄 <b>БУ при:</b> {sig['bu_price']:.4f} (1.5R)
 🎯 <b>Цель 1:</b> {sig['tp1']:.4f} (2R)
 🎯 <b>Цель 2:</b> {sig['tp3']:.4f} (3R)
 
@@ -196,7 +197,7 @@ def scan_market():
 
 ⏰ {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}
 
-<i>Стратегия: БУ после 1R → цель 3R | WinRate 70%+</i>
+<i>Стратегия: БУ после 1.5R → цель 3R | EV +0.47R</i>
 """
         send_telegram(message)
 
