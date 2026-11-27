@@ -2,14 +2,17 @@ name: RSI Divergence Scanner (Bybit Top-15)
 
 on:
   schedule:
-    - cron: '*/30 5-20 * * *'   # 8:00–23:30 МСК, каждые 30 минут
-    - cron: '0 21 * * *'        # 00:00 МСК — финальный запуск за день
+    - cron: '*/30 5-20 * * *'   # 8:00–23:30 МСК
+    - cron: '0 21 * * *'        # 00:00 МСК
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
     - uses: actions/checkout@v4
 
@@ -26,3 +29,13 @@ jobs:
         TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         CHAT_ID: ${{ secrets.CHAT_ID }}
       run: python bot.py
+
+    - name: Commit state
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        git config user.name "rsi-bot"
+        git config user.email "rsi-bot@users.noreply.github.com"
+        git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+        git add state.json || true
+        git diff --cached --quiet || { git commit -m "update trade state"; git push; }
