@@ -2,20 +2,21 @@ name: RSI Divergence Scanner (Bybit Top-15)
 
 on:
   schedule:
-    # 9:00–21:30 МСК = 6:00–18:30 UTC, каждые 30 минут
-    - cron: '*/30 6-18 * * *'
+    - cron: '*/30 5-20 * * *'   # 8:00–23:30 МСК, каждые 30 минут
+    - cron: '0 21 * * *'        # 00:00 МСК — финальный запуск за день
   workflow_dispatch:
 
 jobs:
   scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
     - uses: actions/checkout@v4
 
     - uses: actions/setup-python@v5
       with:
         python-version: '3.11'
-        cache: 'pip'          # кэш зависимостей: установка ~5 сек вместо ~50
+        cache: 'pip'
 
     - name: Install dependencies
       run: pip install -r requirements.txt
