@@ -1,0 +1,25 @@
+{
+ "trades": [
+  {
+   "ticker": "HYPE/USDT",
+   "direction": "ЛОНГ",
+   "entry": 64.003,
+   "stop": 62.785,
+   "be_price": 65.83000000000001,
+   "tp3": 67.65700000000001,
+   "risk": 1.2180000000000035,
+   "be": false,
+   "open_ts": 1795803300000,
+   "last_ts": 1795803300000,
+   "current_price": 63.375
+  }
+ ],
+ "stats": {
+  "n": 0,
+  "win": 0,
+  "be": 0,
+  "loss": 0,
+  "timeout": 0,
+  "total_r": 0.0
+ }
+}
