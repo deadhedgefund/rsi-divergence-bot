@@ -1,0 +1,35 @@
+name: RSI Divergence Scanner
+
+on:
+  schedule:
+    # Запуск каждые 30 минут в активные сессии
+    # Лондон: 07:00-10:00 UTC
+    - cron: '*/30 7-10 * * *'
+    # Нью-Йорк: 13:30-17:00 UTC
+    - cron: '*/30 13-17 * * *'
+  # Ручной запуск для тестирования
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run scanner
+      env:
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        CHAT_ID: ${{ secrets.CHAT_ID }}
+      run: python bot.py
