@@ -4,7 +4,7 @@ import numpy as np
 from scipy.signal import argrelextrema
 import requests
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 
 # === НАСТРОЙКИ ===
 TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN')
@@ -15,7 +15,8 @@ PEAK_ORDER = 5
 LOOKBACK_BARS = 300  # ~3 дня M15
 BE_LEVEL = 1.5       # Перенос в БУ при 1.5R
 MAX_BARS_AGO = 6     # Дивергенции за последние 90 минут (6 свечей M15)
-MAX_PRICE_MOVE = 0.5 # Не отправлять сигнал, если цена уже прошла >0.5R
+MAX_PRICE_MOVE = 0.5 # Не отправлять сигнал, если цена уже прошла >0.5R в нашу сторону
+MAX_ADVERSE_MOVE = 0.8 # Не отправлять, если цена прошла >0.8R против нас (дивергенция сломалась)
 
 def get_top_bybit_tickers(top_n=15):
     """Получить топ-N тикеров Bybit по объёму за 24ч"""
@@ -77,7 +78,7 @@ def find_divergences(df, direction='bearish'):
         return []
     
     divergences = []
-    current_price = df['Close'].iloc[-1]  # Текущая цена для проверки
+    current_price = df['Close'].iloc[-1]
     
     if direction == 'bearish':
         price_peaks = argrelextrema(df['High'].values, np.greater_equal, order=PEAK_ORDER)[0]
@@ -94,17 +95,24 @@ def find_divergences(df, direction='bearish'):
             if curr_rsi >= prev_rsi: continue
             
             bars_ago = len(df) - 1 - curr_idx
-            if bars_ago <= MAX_BARS_AGO:  # Увеличено с 3 до 6 (90 минут)
+            if bars_ago <= MAX_BARS_AGO:
                 entry = df['Low'].iloc[curr_idx]
                 stop = df['High'].iloc[curr_idx]
                 atr = df['ATR'].iloc[curr_idx]
                 risk = stop - entry
                 if risk <= 0: continue
                 
-                # Проверка: не ушла ли цена уже далеко
+                # Проверка: движение в нашу сторону (шорт = цена должна падать)
                 price_move = (entry - current_price) / risk
+                
+                # Пропуск, если цена уже прошла >0.5R в нашу сторону
                 if price_move > MAX_PRICE_MOVE:
-                    print(f"  ⏭️ Пропуск: цена уже прошла {price_move:.2f}R")
+                    print(f"  ⏭️ Пропуск (цель близка): цена прошла {price_move:.2f}R")
+                    continue
+                
+                # Пропуск, если цена ушла >0.8R против нас (дивергенция сломалась)
+                if price_move < -MAX_ADVERSE_MOVE:
+                    print(f"  ⏭️ Пропуск (сломалась): цена ушла {price_move:.2f}R против")
                     continue
                 
                 divergences.append({
@@ -142,10 +150,17 @@ def find_divergences(df, direction='bearish'):
                 risk = entry - stop
                 if risk <= 0: continue
                 
-                # Проверка: не ушла ли цена уже далеко
+                # Проверка: движение в нашу сторону (лонг = цена должна расти)
                 price_move = (current_price - entry) / risk
+                
+                # Пропуск, если цена уже прошла >0.5R в нашу сторону
                 if price_move > MAX_PRICE_MOVE:
-                    print(f"  ⏭️ Пропуск: цена уже прошла {price_move:.2f}R")
+                    print(f"  ⏭️ Пропуск (цель близка): цена прошла {price_move:.2f}R")
+                    continue
+                
+                # Пропуск, если цена ушла >0.8R против нас
+                if price_move < -MAX_ADVERSE_MOVE:
+                    print(f"  ⏭️ Пропуск (сломалась): цена ушла {price_move:.2f}R против")
                     continue
                 
                 divergences.append({
