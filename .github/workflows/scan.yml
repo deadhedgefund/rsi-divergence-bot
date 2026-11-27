@@ -2,10 +2,10 @@ name: RSI Divergence Scanner (Bybit Top-15)
 
 on:
   schedule:
-    # 9:00-21:00 МСК = 6:00-18:00 UTC
+    # 10:00-18:00 МСК = 7:00-15:00 UTC (8 часов работы)
     # Интервал 45 минут: :00 и :45 каждого часа
-    - cron: '0 6-17 * * *'
-    - cron: '45 6-17 * * *'
+    - cron: '0 7-14 * * *'
+    - cron: '45 7-14 * * *'
   workflow_dispatch:
 
 jobs:
