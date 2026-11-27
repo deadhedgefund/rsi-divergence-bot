@@ -10,8 +10,34 @@
    "risk": 1.2180000000000035,
    "be": false,
    "open_ts": 1795803300000,
-   "last_ts": 1795803300000,
+   "last_ts": 1795817700000,
    "current_price": 63.375
+  },
+  {
+   "ticker": "BTC/USDT",
+   "direction": "ЛОНГ",
+   "entry": 59803.8,
+   "stop": 59591.5,
+   "be_price": 60122.25000000001,
+   "tp3": 60440.70000000001,
+   "risk": 212.3000000000029,
+   "be": false,
+   "open_ts": 1795817700000,
+   "last_ts": 1795817700000,
+   "current_price": 59765.4
+  },
+  {
+   "ticker": "XAUT/USDT",
+   "direction": "ШОРТ",
+   "entry": 3648.0,
+   "stop": 3655.4,
+   "be_price": 3636.8999999999996,
+   "tp3": 3625.7999999999997,
+   "risk": 7.400000000000091,
+   "be": false,
+   "open_ts": 1795817700000,
+   "last_ts": 1795817700000,
+   "current_price": 3653.0
   }
  ],
  "stats": {
