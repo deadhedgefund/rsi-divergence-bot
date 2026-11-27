@@ -1,13 +1,11 @@
-name: RSI Divergence Scanner
+name: RSI Divergence Scanner (Bybit Top-15)
 
 on:
   schedule:
-    # Запуск каждые 30 минут в активные сессии
-    # Лондон: 07:00-10:00 UTC
+    # Лондонская сессия: 07:00-10:00 UTC
     - cron: '*/30 7-10 * * *'
-    # Нью-Йорк: 13:30-17:00 UTC
+    # Нью-Йоркская сессия: 13:30-17:00 UTC  
     - cron: '*/30 13-17 * * *'
-  # Ручной запуск для тестирования
   workflow_dispatch:
 
 jobs:
@@ -26,7 +24,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        pip install ccxt pandas numpy scipy requests
     
     - name: Run scanner
       env:
