@@ -13,32 +13,31 @@ CHAT_ID = os.environ.get('CHAT_ID')
 RSI_PERIOD = 14
 PEAK_ORDER = 5
 LOOKBACK_BARS = 300  # ~3 дня M15
-BE_LEVEL = 1.5       # Перенос в БУ при 1.5R (оптимально по бэктесту)
+BE_LEVEL = 1.5       # Перенос в БУ при 1.5R
+MAX_BARS_AGO = 6     # Дивергенции за последние 90 минут (6 свечей M15)
+MAX_PRICE_MOVE = 0.5 # Не отправлять сигнал, если цена уже прошла >0.5R
 
 def get_top_bybit_tickers(top_n=15):
     """Получить топ-N тикеров Bybit по объёму за 24ч"""
     try:
         exchange = ccxt.bybit({'enableRateLimit': True})
         tickers = exchange.fetch_tickers()
-        # Фильтруем только USDT пары с активным трейдингом
         usdt_pairs = {
             k: v for k, v in tickers.items() 
             if k.endswith('/USDT') 
             and v.get('quoteVolume', 0) 
-            and v.get('quoteVolume', 0) > 1000000  # мин. объём $1M
+            and v.get('quoteVolume', 0) > 1000000
         }
-        # Сортируем по объёму
         sorted_tickers = sorted(
             usdt_pairs.items(),
             key=lambda x: x[1].get('quoteVolume', 0),
             reverse=True
         )
         top_tickers = [t[0] for t in sorted_tickers[:top_n]]
-        print(f"📊 Топ-{top_n} Bybit по объёму: {top_tickers}")
+        print(f"📊 Топ-{top_n} Bybit: {top_tickers}")
         return top_tickers
     except Exception as e:
         print(f"❌ Ошибка API Bybit: {e}")
-        # Фоллбэк: топ-15 ликвидных пар Bybit
         return [
             'BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT', 'DOGE/USDT',
             'TON/USDT', 'ADA/USDT', 'AVAX/USDT', 'SHIB/USDT', 'DOT/USDT',
@@ -78,6 +77,7 @@ def find_divergences(df, direction='bearish'):
         return []
     
     divergences = []
+    current_price = df['Close'].iloc[-1]  # Текущая цена для проверки
     
     if direction == 'bearish':
         price_peaks = argrelextrema(df['High'].values, np.greater_equal, order=PEAK_ORDER)[0]
@@ -85,121 +85,4 @@ def find_divergences(df, direction='bearish'):
         
         for i in range(1, len(price_peaks)):
             curr_idx = price_peaks[i]
-            prev_idx = price_peaks[i-1]
-            if df['High'].iloc[curr_idx] <= df['High'].iloc[prev_idx]:
-                continue
-            curr_rsi = next((df['RSI'].iloc[r] for r in rsi_peaks if abs(r - curr_idx) <= PEAK_ORDER), None)
-            prev_rsi = next((df['RSI'].iloc[r] for r in rsi_peaks if abs(r - prev_idx) <= PEAK_ORDER), None)
-            if curr_rsi is None or prev_rsi is None: continue
-            if curr_rsi >= prev_rsi: continue
-            
-            bars_ago = len(df) - 1 - curr_idx
-            if bars_ago <= 3:
-                entry = df['Low'].iloc[curr_idx]
-                stop = df['High'].iloc[curr_idx]
-                atr = df['ATR'].iloc[curr_idx]
-                risk = stop - entry
-                if risk <= 0: continue
-                
-                divergences.append({
-                    'type': 'МЕДВЕЖЬЯ 📉',
-                    'direction': 'ШОРТ',
-                    'entry': entry,
-                    'stop': stop,
-                    'bu_price': entry - BE_LEVEL * risk,  # БУ при 1.5R
-                    'tp1': entry - 2 * risk,              # Цель 2R
-                    'tp3': entry - 3 * risk,              # Цель 3R
-                    'atr': atr,
-                    'rsi_curr': curr_rsi,
-                    'rsi_prev': prev_rsi
-                })
-    else:
-        price_troughs = argrelextrema(df['Low'].values, np.less_equal, order=PEAK_ORDER)[0]
-        rsi_troughs = argrelextrema(df['RSI'].values, np.less_equal, order=PEAK_ORDER)[0]
-        
-        for i in range(1, len(price_troughs)):
-            curr_idx = price_troughs[i]
-            prev_idx = price_troughs[i-1]
-            if df['Low'].iloc[curr_idx] >= df['Low'].iloc[prev_idx]:
-                continue
-            curr_rsi = next((df['RSI'].iloc[r] for r in rsi_troughs if abs(r - curr_idx) <= PEAK_ORDER), None)
-            prev_rsi = next((df['RSI'].iloc[r] for r in rsi_troughs if abs(r - prev_idx) <= PEAK_ORDER), None)
-            if curr_rsi is None or prev_rsi is None: continue
-            if curr_rsi <= prev_rsi: continue
-            
-            bars_ago = len(df) - 1 - curr_idx
-            if bars_ago <= 3:
-                entry = df['High'].iloc[curr_idx]
-                stop = df['Low'].iloc[curr_idx]
-                atr = df['ATR'].iloc[curr_idx]
-                risk = entry - stop
-                if risk <= 0: continue
-                
-                divergences.append({
-                    'type': 'БЫЧЬЯ 📈',
-                    'direction': 'ЛОНГ',
-                    'entry': entry,
-                    'stop': stop,
-                    'bu_price': entry + BE_LEVEL * risk,  # БУ при 1.5R
-                    'tp1': entry + 2 * risk,              # Цель 2R
-                    'tp3': entry + 3 * risk,              # Цель 3R
-                    'atr': atr,
-                    'rsi_curr': curr_rsi,
-                    'rsi_prev': prev_rsi
-                })
-    
-    return divergences
-
-def scan_market():
-    print(f"🔍 Сканирование: {datetime.utcnow().isoformat()}")
-    
-    # Получаем топ-15 Bybit
-    TICKERS = get_top_bybit_tickers(top_n=15)
-    
-    exchange = ccxt.bybit({'enableRateLimit': True})
-    all_signals = []
-    
-    for ticker in TICKERS:
-        try:
-            candles = exchange.fetch_ohlcv(ticker, '15m', limit=LOOKBACK_BARS)
-            df = pd.DataFrame(candles, columns=['timestamp','Open','High','Low','Close','Volume'])
-            df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
-            
-            bearish_divs = find_divergences(df.copy(), 'bearish')
-            bullish_divs = find_divergences(df.copy(), 'bullish')
-            
-            for div in bearish_divs + bullish_divs:
-                div['ticker'] = ticker
-                all_signals.append(div)
-                
-        except Exception as e:
-            print(f"❌ Ошибка {ticker}: {e}")
-    
-    if not all_signals:
-        print("📭 Сигналов не найдено")
-        return
-    
-    for sig in all_signals:
-        message = f"""
-{sig['type']} ДИВЕРГЕНЦИЯ RSI
-
-💰 <b>{sig['ticker']}</b>
-📊 Направление: {sig['direction']}
-
-📍 <b>Вход:</b> {sig['entry']:.4f}
-🛑 <b>Стоп:</b> {sig['stop']:.4f}
-🔄 <b>БУ при:</b> {sig['bu_price']:.4f} (1.5R)
-🎯 <b>Цель 1:</b> {sig['tp1']:.4f} (2R)
-🎯 <b>Цель 2:</b> {sig['tp3']:.4f} (3R)
-
-📏 ATR: {sig['atr']:.4f}
-📉 RSI: {sig['rsi_curr']:.1f} → {sig['rsi_prev']:.1f}
-
-⏰ {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}
-
-<i>Стратегия: БУ после 1.5R → цель 3R | EV +0.47R</i>
-"""
-        send_telegram(message)
-
-if __name__ == '__main__':
-    scan_market()
+            prev_idx = price_peaks[i-1
