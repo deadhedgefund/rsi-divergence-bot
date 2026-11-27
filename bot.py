@@ -14,26 +14,35 @@ CHAT_ID = os.environ.get('CHAT_ID')
 RSI_PERIOD = 14
 PEAK_ORDER = 5
 LOOKBACK_BARS = 300
-BE_LEVEL = 1.5        # БУ при 1.5R (оптимум по бэктесту)
-MAX_BARS_AGO = 6      # окно {5,6} = 30 мин — ровно под скан каждые 30 мин
-MAX_PRICE_MOVE = 0.5  # пропуск, если цена уже прошла >0.5R в нашу сторону
-MAX_ADVERSE_MOVE = 0.8  # пропуск, если цена ушла >0.8R против нас
+BE_LEVEL = 1.5
+MAX_BARS_AGO = 6
+MAX_PRICE_MOVE = 0.5
+MAX_ADVERSE_MOVE = 0.8
+MIN_RISK_PCT = 0.001   # риск минимум 0.1% — отсев мусорных сигналов
+
+STABLES = {'USDC', 'RLUSD', 'DAI', 'TUSD', 'FDUSD', 'PYUSD', 'USDE', 'USD1', 'USDD', 'FRAX'}
 
 FALLBACK_TICKERS = [
     'BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT', 'DOGE/USDT',
-    'TON/USDT', 'ADA/USDT', 'AVAX/USDT', 'SHIB/USDT', 'DOT/USDT',
-    'LINK/USDT', 'TRX/USDT', 'POL/USDT', 'BCH/USDT', 'LTC/USDT'
+    'ZEC/USDT', 'HYPE/USDT', 'NEAR/USDT', 'PEPE/USDT', 'UNI/USDT',
+    'WLD/USDT', 'ADA/USDT', 'AVAX/USDT', 'LINK/USDT', 'LTC/USDT'
 ]
 
-def get_top_bybit_tickers(top_n=15):
+def get_top_tickers(top_n=15):
     try:
-        exchange = ccxt.bybit({'enableRateLimit': True, 'options': {'defaultType': 'spot'}})
+        exchange = ccxt.okx({'enableRateLimit': True})
         tickers = exchange.fetch_tickers()
-        usdt_pairs = {
-            k: v for k, v in tickers.items()
-            if k.endswith('/USDT') and ':' not in k
-            and (v.get('quoteVolume') or 0) > 1000000
-        }
+        usdt_pairs = {}
+        for k, v in tickers.items():
+            if not k.endswith('/USDT') or ':' in k:
+                continue
+            base = k.split('/')[0]
+            if base in STABLES:                          # без стейблкоинов
+                continue
+            if base.startswith('X') and len(base) >= 5:  # без токенизированных акций (XNVDA, XSOLX)
+                continue
+            if (v.get('quoteVolume') or 0) > 1000000:
+                usdt_pairs[k] = v
         sorted_tickers = sorted(
             usdt_pairs.items(),
             key=lambda x: x[1].get('quoteVolume', 0),
@@ -41,12 +50,12 @@ def get_top_bybit_tickers(top_n=15):
         )
         top_tickers = [t[0] for t in sorted_tickers[:top_n]]
         if not top_tickers:
-            print("⚠️ Пустой список тикеров, использую фоллбэк")
+            print("⚠️ Пустой список, использую фоллбэк")
             return FALLBACK_TICKERS
-        print(f"📊 Топ-{top_n} Bybit: {top_tickers}")
+        print(f"📊 Топ-{top_n} OKX: {top_tickers}")
         return top_tickers
     except Exception as e:
-        print(f"❌ Ошибка API Bybit: {e}")
+        print(f"❌ Ошибка API OKX: {e}")
         return FALLBACK_TICKERS
 
 def calculate_rsi(series, period=14):
@@ -102,7 +111,7 @@ def find_divergences(df, direction='bearish'):
                 stop = df['High'].iloc[curr_idx]
                 atr = df['ATR'].iloc[curr_idx]
                 risk = stop - entry
-                if risk <= 0: continue
+                if risk <= 0 or risk / entry < MIN_RISK_PCT: continue
 
                 price_move = (entry - current_price) / risk
                 if price_move > MAX_PRICE_MOVE:
@@ -140,7 +149,7 @@ def find_divergences(df, direction='bearish'):
                 stop = df['Low'].iloc[curr_idx]
                 atr = df['ATR'].iloc[curr_idx]
                 risk = entry - stop
-                if risk <= 0: continue
+                if risk <= 0 or risk / entry < MIN_RISK_PCT: continue
 
                 price_move = (current_price - entry) / risk
                 if price_move > MAX_PRICE_MOVE:
@@ -164,8 +173,8 @@ def find_divergences(df, direction='bearish'):
 def scan_market():
     print(f"🔍 Сканирование: {datetime.utcnow().isoformat()}")
 
-    TICKERS = get_top_bybit_tickers(top_n=15)
-    exchange = ccxt.bybit({'enableRateLimit': True, 'options': {'defaultType': 'spot'}})
+    TICKERS = get_top_tickers(top_n=15)
+    exchange = ccxt.okx({'enableRateLimit': True})
     all_signals = []
     seen = set()
 
@@ -174,7 +183,7 @@ def scan_market():
             candles = exchange.fetch_ohlcv(ticker, '15m', limit=LOOKBACK_BARS)
             df = pd.DataFrame(candles, columns=['timestamp', 'Open', 'High', 'Low', 'Close', 'Volume'])
             df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
-            df = df.iloc[:-1].reset_index(drop=True)  # отбрасываем незакрытую свечу
+            df = df.iloc[:-1].reset_index(drop=True)
 
             for div in find_divergences(df.copy(), 'bearish') + find_divergences(df.copy(), 'bullish'):
                 key = (ticker, div['direction'], round(div['entry'], 8), round(div['stop'], 8))
@@ -211,7 +220,7 @@ def scan_market():
 
 ⏰ {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}
 
-<i>Стратегия: БУ после 1.5R → цель 3R | EV +0.47R</i>
+<i>Данные: OKX | Торговля: Bybit | БУ 1.5R → цель 3R</i>
 """
         send_telegram(message)
 
