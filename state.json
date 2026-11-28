@@ -1,32 +1,6 @@
 {
  "trades": [
   {
-   "ticker": "HYPE/USDT",
-   "direction": "ЛОНГ",
-   "entry": 64.003,
-   "stop": 62.785,
-   "be_price": 65.83000000000001,
-   "tp3": 67.65700000000001,
-   "risk": 1.2180000000000035,
-   "be": false,
-   "open_ts": 1795803300000,
-   "last_ts": 1795833900000,
-   "current_price": 63.375
-  },
-  {
-   "ticker": "BTC/USDT",
-   "direction": "ЛОНГ",
-   "entry": 59803.8,
-   "stop": 59591.5,
-   "be_price": 60122.25000000001,
-   "tp3": 60440.70000000001,
-   "risk": 212.3000000000029,
-   "be": true,
-   "open_ts": 1795817700000,
-   "last_ts": 1795833900000,
-   "current_price": 59765.4
-  },
-  {
    "ticker": "XAUT/USDT",
    "direction": "ШОРТ",
    "entry": 3655.7,
@@ -36,16 +10,16 @@
    "risk": 6.600000000000364,
    "be": false,
    "open_ts": 1795833900000,
-   "last_ts": 1795833900000,
+   "last_ts": 1795858200000,
    "current_price": 3658.3
   }
  ],
  "stats": {
-  "n": 1,
+  "n": 3,
   "win": 0,
-  "be": 0,
-  "loss": 1,
+  "be": 1,
+  "loss": 2,
   "timeout": 0,
-  "total_r": -1.0
+  "total_r": -2.0
  }
 }
