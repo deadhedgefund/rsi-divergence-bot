@@ -15,17 +15,16 @@ CHAT_ID = os.environ.get('CHAT_ID')
 RSI_PERIOD = 14
 PEAK_ORDER = 5
 LOOKBACK_BARS = 300
-BE_LEVEL = 1.5          # БУ при 1.5R
-TARGET_R = 3.0          # цель 3R
-MAX_BARS_AGO = 6        # окно свежести = 30 мин (под скан каждые 30 мин)
-MAX_PRICE_MOVE = 0.5    # пропуск, если цена уже прошла >0.5R в нашу сторону
-MAX_ADVERSE_MOVE = 0.8  # пропуск, если цена ушла >0.8R против нас
-MIN_RISK_PCT = 0.001    # риск минимум 0.1% от цены
-MAX_HOLD_BARS = 200     # ~2 суток, потом закрытие по рынку
+BE_LEVEL = 1.5
+TARGET_R = 3.0
+MAX_BARS_AGO = 6
+MAX_PRICE_MOVE = 0.5
+MAX_ADVERSE_MOVE = 0.8
+MIN_RISK_PCT = 0.001
+MAX_HOLD_BARS = 200
 STATE_FILE = 'state.json'
 BAR_MS = 15 * 60 * 1000
 
-# Топ-15: 8 базовых (годовой бэктест) + 7 по мини-бэктесту 180 дней (EV >= +0.40R)
 TESTED_TICKERS = [
     'BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT',
     'ADA/USDT', 'DOGE/USDT', 'AVAX/USDT', 'LINK/USDT',
@@ -33,7 +32,6 @@ TESTED_TICKERS = [
     'PEPE/USDT', 'WLD/USDT', 'ZEC/USDT',
 ]
 
-# ---------- СОСТОЯНИЕ ----------
 def load_state():
     if os.path.exists(STATE_FILE):
         try:
@@ -47,7 +45,6 @@ def save_state(state):
     with open(STATE_FILE, 'w') as f:
         json.dump(state, f, ensure_ascii=False, indent=1)
 
-# ---------- TELEGRAM ----------
 def send_telegram(message):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {'chat_id': CHAT_ID, 'text': message, 'parse_mode': 'HTML'}
@@ -68,7 +65,6 @@ def stats_line(state):
     return (f"📊 ВСЕГО: {s['n']} | ✅ {s['win']} | ➖ {s['be']} | ❌ {s['loss']} | ⏰ {s['timeout']}\n"
             f"💰 Суммарно: {s['total_r']:+.1f}R | EV {ev:+.2f}R")
 
-# ---------- ИНДИКАТОРЫ ----------
 def calculate_rsi(series, period=14):
     delta = series.diff()
     gain = delta.where(delta > 0, 0).rolling(period).mean()
@@ -76,7 +72,6 @@ def calculate_rsi(series, period=14):
     rs = gain / loss
     return 100 - (100 / (1 + rs))
 
-# ---------- УЧЁТ ОТКРЫТЫХ СДЕЛОК ----------
 def update_open_trades(state, exchange):
     still_open = []
     for tr in state['trades']:
@@ -84,7 +79,7 @@ def update_open_trades(state, exchange):
             candles = exchange.fetch_ohlcv(tr['ticker'], '15m', since=tr['last_ts'], limit=500)
             df = pd.DataFrame(candles, columns=['ts', 'O', 'H', 'L', 'C', 'V'])
             if len(df) > 1:
-                df = df.iloc[:-1]                     # без формирующейся свечи
+                df = df.iloc[:-1]
             df = df[df['ts'] > tr['last_ts']]
 
             outcome = None
@@ -147,7 +142,6 @@ def update_open_trades(state, exchange):
 
     state['trades'] = still_open
 
-# ---------- ПОИСК ДИВЕРГЕНЦИЙ ----------
 def find_divergences(df, direction='bearish'):
     df['RSI'] = calculate_rsi(df['Close'], RSI_PERIOD)
     tr = pd.concat([df.High - df.Low,
@@ -171,7 +165,8 @@ def find_divergences(df, direction='bearish'):
             prev_rsi = next((df['RSI'].iloc[r] for r in rsi_peaks if abs(r - prev_idx) <= PEAK_ORDER), None)
             if curr_rsi is None or prev_rsi is None or curr_rsi >= prev_rsi: continue
             bars_ago = len(df) - 1 - curr_idx
-            if bars_ago <= MAX_BARS_AGO:
+            # ПРАВКА 1: только подтверждённые экстремумы (5 <= bars_ago)
+            if 5 <= bars_ago <= MAX_BARS_AGO:
                 entry, stop = df['Low'].iloc[curr_idx], df['High'].iloc[curr_idx]
                 risk = stop - entry
                 if risk <= 0 or risk / entry < MIN_RISK_PCT: continue
@@ -190,7 +185,8 @@ def find_divergences(df, direction='bearish'):
             prev_rsi = next((df['RSI'].iloc[r] for r in rsi_troughs if abs(r - prev_idx) <= PEAK_ORDER), None)
             if curr_rsi is None or prev_rsi is None or curr_rsi <= prev_rsi: continue
             bars_ago = len(df) - 1 - curr_idx
-            if bars_ago <= MAX_BARS_AGO:
+            # ПРАВКА 1: только подтверждённые экстремумы (5 <= bars_ago)
+            if 5 <= bars_ago <= MAX_BARS_AGO:
                 entry, stop = df['High'].iloc[curr_idx], df['Low'].iloc[curr_idx]
                 risk = entry - stop
                 if risk <= 0 or risk / entry < MIN_RISK_PCT: continue
@@ -201,18 +197,15 @@ def find_divergences(df, direction='bearish'):
                                     'bars_ago': bars_ago, 'current_price': current_price})
     return divergences
 
-# ---------- ГЛАВНЫЙ ЦИКЛ ----------
 def scan_market():
     print(f"🔍 Сканирование: {datetime.utcnow().isoformat()}")
     state = load_state()
     exchange = ccxt.okx({'enableRateLimit': True})
 
-    # 1) Проверяем открытые сделки → итоги в Telegram
     if state['trades']:
         print(f"📂 Открытых сделок: {len(state['trades'])}")
         update_open_trades(state, exchange)
 
-    # 2) Ищем новые сигналы ТОЛЬКО по протестированной выборке
     print(f"📊 Протестированная выборка: {TESTED_TICKERS}")
     open_keys = {(t['ticker'], t['direction']) for t in state['trades']}
     new_signals = []
@@ -223,7 +216,7 @@ def scan_market():
             candles = exchange.fetch_ohlcv(ticker, '15m', limit=LOOKBACK_BARS)
             df = pd.DataFrame(candles, columns=['timestamp', 'Open', 'High', 'Low', 'Close', 'Volume'])
             df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
-            df = df.iloc[:-1].reset_index(drop=True)   # без формирующейся свечи
+            df = df.iloc[:-1].reset_index(drop=True)
             last_ts = int(df['timestamp'].iloc[-1].timestamp() * 1000)
 
             for div in find_divergences(df.copy(), 'bearish') + find_divergences(df.copy(), 'bullish'):
@@ -248,6 +241,7 @@ def scan_market():
             bu = sig['entry'] + BE_LEVEL * sig['risk']
             tp = sig['entry'] + TARGET_R * sig['risk']
 
+        # ПРАВКА 2: RSI в хронологическом порядке (предыдущий → текущий)
         msg = f"""
 {sig['type']} ДИВЕРГЕНЦИЯ RSI
 
@@ -260,7 +254,7 @@ def scan_market():
 🔄 <b>БУ при:</b> {bu:.6f} (1.5R)
 🎯 <b>Цель:</b> {tp:.6f} (3R)
 
-📉 RSI: {sig['rsi_curr']:.1f} → {sig['rsi_prev']:.1f}
+📉 RSI: {sig['rsi_prev']:.1f} → {sig['rsi_curr']:.1f}
 ⏱️ Свежесть: {sig['bars_ago']} свечей назад
 ⏰ {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}
 
