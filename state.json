@@ -10,29 +10,16 @@
    "risk": 6.600000000000364,
    "be": false,
    "open_ts": 1795833900000,
-   "last_ts": 1795860000000,
+   "last_ts": 1795860900000,
    "current_price": 3658.3
-  },
-  {
-   "ticker": "DOGE/USDT",
-   "direction": "ЛОНГ",
-   "entry": 0.05676,
-   "stop": 0.05663,
-   "be_price": 0.05695499999999999,
-   "tp3": 0.05714999999999999,
-   "risk": 0.00012999999999999817,
-   "be": false,
-   "open_ts": 1795860000000,
-   "last_ts": 1795860000000,
-   "current_price": 0.05669
   }
  ],
  "stats": {
-  "n": 3,
+  "n": 4,
   "win": 0,
   "be": 1,
-  "loss": 2,
+  "loss": 3,
   "timeout": 0,
-  "total_r": -2.0
+  "total_r": -3.0
  }
 }
