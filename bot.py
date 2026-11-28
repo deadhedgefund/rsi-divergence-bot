@@ -15,21 +15,20 @@ CHAT_ID = os.environ.get('CHAT_ID')
 RSI_PERIOD = 14
 PEAK_ORDER = 5
 LOOKBACK_BARS = 300
-BE_LEVEL = 1.5
-TARGET_R = 3.0
-MAX_BARS_AGO = 6
-MAX_PRICE_MOVE = 0.5
-MAX_ADVERSE_MOVE = 0.8
-MIN_RISK_PCT = 0.001
-MAX_HOLD_BARS = 200          # ~2 суток, потом закрытие по рынку
+BE_LEVEL = 1.5          # БУ при 1.5R
+TARGET_R = 3.0          # цель 3R
+MAX_BARS_AGO = 6        # окно свежести = 30 мин (под скан каждые 30 мин)
+MAX_PRICE_MOVE = 0.5    # пропуск, если цена уже прошла >0.5R в нашу сторону
+MAX_ADVERSE_MOVE = 0.8  # пропуск, если цена ушла >0.8R против нас
+MIN_RISK_PCT = 0.001    # риск минимум 0.1% от цены
+MAX_HOLD_BARS = 200     # ~2 суток, потом закрытие по рынку
 STATE_FILE = 'state.json'
 BAR_MS = 15 * 60 * 1000
 
-STABLES = {'USDC','RLUSD','DAI','TUSD','FDUSD','PYUSD','USDE','USD1','USDD','FRAX'}
-FALLBACK_TICKERS = [
-    'BTC/USDT','ETH/USDT','SOL/USDT','XRP/USDT','DOGE/USDT',
-    'ZEC/USDT','HYPE/USDT','NEAR/USDT','PEPE/USDT','UNI/USDT',
-    'WLD/USDT','ADA/USDT','AVAX/USDT','LINK/USDT','LTC/USDT'
+# Единственная протестированная выборка: 8 пар, M15, OKX, 1 год, 3138 сделок
+TESTED_TICKERS = [
+    'BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT',
+    'ADA/USDT', 'DOGE/USDT', 'AVAX/USDT', 'LINK/USDT',
 ]
 
 # ---------- СОСТОЯНИЕ ----------
@@ -75,36 +74,15 @@ def calculate_rsi(series, period=14):
     rs = gain / loss
     return 100 - (100 / (1 + rs))
 
-def get_top_tickers(top_n=15):
-    try:
-        exchange = ccxt.okx({'enableRateLimit': True})
-        tickers = exchange.fetch_tickers()
-        pairs = {}
-        for k, v in tickers.items():
-            if not k.endswith('/USDT') or ':' in k: continue
-            base = k.split('/')[0]
-            if base in STABLES: continue
-            if base.startswith('X') and len(base) >= 5: continue
-            if (v.get('quoteVolume') or 0) > 1000000:
-                pairs[k] = v
-        top = [t[0] for t in sorted(pairs.items(), key=lambda x: x[1].get('quoteVolume', 0), reverse=True)[:top_n]]
-        if not top:
-            return FALLBACK_TICKERS
-        print(f"📊 Топ-{top_n} OKX: {top}")
-        return top
-    except Exception as e:
-        print(f"❌ Ошибка API OKX: {e}")
-        return FALLBACK_TICKERS
-
 # ---------- УЧЁТ ОТКРЫТЫХ СДЕЛОК ----------
 def update_open_trades(state, exchange):
     still_open = []
     for tr in state['trades']:
         try:
             candles = exchange.fetch_ohlcv(tr['ticker'], '15m', since=tr['last_ts'], limit=500)
-            df = pd.DataFrame(candles, columns=['ts','O','H','L','C','V'])
+            df = pd.DataFrame(candles, columns=['ts', 'O', 'H', 'L', 'C', 'V'])
             if len(df) > 1:
-                df = df.iloc[:-1]                      # без формирующейся свечи
+                df = df.iloc[:-1]                     # без формирующейся свечи
             df = df[df['ts'] > tr['last_ts']]
 
             outcome = None
@@ -143,10 +121,10 @@ def update_open_trades(state, exchange):
             s = state['stats']
             s['n'] += 1
             s['total_r'] += r
-            s['win' if status == 'WIN' else 'be' if status == 'BE' else 'loss' if status == 'LOSS' else 'timeout'] += 1
+            key = 'win' if status == 'WIN' else 'be' if status == 'BE' else 'loss' if status == 'LOSS' else 'timeout'
+            s[key] += 1
 
             emoji = {'WIN': '🏆', 'BE': '➖', 'LOSS': '❌', 'TIMEOUT': '⏰'}[status]
-            hours = bars_open * 0.25
             msg = f"""
 {emoji} <b>СДЕЛКА ЗАКРЫТА: {status} {r:+.1f}R</b>
 
@@ -154,7 +132,7 @@ def update_open_trades(state, exchange):
 📍 Вход: {tr['entry']:.6f}
 🏁 Причина: {reason}
 🔄 БУ срабатывал: {'да' if tr['be'] else 'нет'}
-⏱️ В сделке: {bars_open} свечей ({hours:.1f} ч)
+⏱️ В сделке: {bars_open} свечей ({bars_open * 0.25:.1f} ч)
 
 {stats_line(state)}
 """
@@ -198,9 +176,8 @@ def find_divergences(df, direction='bearish'):
                 pm = (entry - current_price) / risk
                 if pm > MAX_PRICE_MOVE or pm < -MAX_ADVERSE_MOVE: continue
                 divergences.append({'type': 'МЕДВЕЖЬЯ 📉', 'direction': 'ШОРТ', 'entry': entry, 'stop': stop,
-                                    'risk': risk, 'atr': df['ATR'].iloc[curr_idx],
-                                    'rsi_curr': curr_rsi, 'rsi_prev': prev_rsi, 'bars_ago': bars_ago,
-                                    'current_price': current_price})
+                                    'risk': risk, 'rsi_curr': curr_rsi, 'rsi_prev': prev_rsi,
+                                    'bars_ago': bars_ago, 'current_price': current_price})
     else:
         price_troughs = argrelextrema(df['Low'].values, np.less_equal, order=PEAK_ORDER)[0]
         rsi_troughs = argrelextrema(df['RSI'].values, np.less_equal, order=PEAK_ORDER)[0]
@@ -218,9 +195,8 @@ def find_divergences(df, direction='bearish'):
                 pm = (current_price - entry) / risk
                 if pm > MAX_PRICE_MOVE or pm < -MAX_ADVERSE_MOVE: continue
                 divergences.append({'type': 'БЫЧЬЯ 📈', 'direction': 'ЛОНГ', 'entry': entry, 'stop': stop,
-                                    'risk': risk, 'atr': df['ATR'].iloc[curr_idx],
-                                    'rsi_curr': curr_rsi, 'rsi_prev': prev_rsi, 'bars_ago': bars_ago,
-                                    'current_price': current_price})
+                                    'risk': risk, 'rsi_curr': curr_rsi, 'rsi_prev': prev_rsi,
+                                    'bars_ago': bars_ago, 'current_price': current_price})
     return divergences
 
 # ---------- ГЛАВНЫЙ ЦИКЛ ----------
@@ -234,18 +210,18 @@ def scan_market():
         print(f"📂 Открытых сделок: {len(state['trades'])}")
         update_open_trades(state, exchange)
 
-    # 2) Ищем новые сигналы
-    TICKERS = get_top_tickers(top_n=15)
+    # 2) Ищем новые сигналы ТОЛЬКО по протестированной выборке
+    print(f"📊 Протестированная выборка: {TESTED_TICKERS}")
     open_keys = {(t['ticker'], t['direction']) for t in state['trades']}
     new_signals = []
     seen = set()
 
-    for ticker in TICKERS:
+    for ticker in TESTED_TICKERS:
         try:
             candles = exchange.fetch_ohlcv(ticker, '15m', limit=LOOKBACK_BARS)
-            df = pd.DataFrame(candles, columns=['timestamp','Open','High','Low','Close','Volume'])
+            df = pd.DataFrame(candles, columns=['timestamp', 'Open', 'High', 'Low', 'Close', 'Volume'])
             df['timestamp'] = pd.to_datetime(df['timestamp'], unit='ms')
-            df = df.iloc[:-1].reset_index(drop=True)
+            df = df.iloc[:-1].reset_index(drop=True)   # без формирующейся свечи
             last_ts = int(df['timestamp'].iloc[-1].timestamp() * 1000)
 
             for div in find_divergences(df.copy(), 'bearish') + find_divergences(df.copy(), 'bullish'):
@@ -263,6 +239,13 @@ def scan_market():
             print(f"⏭️ Пропуск: по {sig['ticker']} уже открыта сделка")
             continue
 
+        if sig['direction'] == 'ШОРТ':
+            bu = sig['entry'] - BE_LEVEL * sig['risk']
+            tp = sig['entry'] - TARGET_R * sig['risk']
+        else:
+            bu = sig['entry'] + BE_LEVEL * sig['risk']
+            tp = sig['entry'] + TARGET_R * sig['risk']
+
         msg = f"""
 {sig['type']} ДИВЕРГЕНЦИЯ RSI
 
@@ -272,21 +255,20 @@ def scan_market():
 📍 <b>Вход:</b> {sig['entry']:.6f}
 💹 <b>Текущая цена:</b> {sig['current_price']:.6f}
 🛑 <b>Стоп:</b> {sig['stop']:.6f}
-🔄 <b>БУ при:</b> {sig['entry'] - BE_LEVEL * sig['risk'] if sig['direction'] == 'ШОРТ' else sig['entry'] + BE_LEVEL * sig['risk']:.6f} (1.5R)
-🎯 <b>Цель:</b> {sig['entry'] - TARGET_R * sig['risk'] if sig['direction'] == 'ШОРТ' else sig['entry'] + TARGET_R * sig['risk']:.6f} (3R)
+🔄 <b>БУ при:</b> {bu:.6f} (1.5R)
+🎯 <b>Цель:</b> {tp:.6f} (3R)
 
 📉 RSI: {sig['rsi_curr']:.1f} → {sig['rsi_prev']:.1f}
 ⏱️ Свежесть: {sig['bars_ago']} свечей назад
 ⏰ {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}
 
-<i>Данные: OKX | Бот отслежит сделку до закрытия</i>
+<i>Данные: OKX | M15 | Бот отследит сделку до закрытия</i>
 """
         send_telegram(msg)
         state['trades'].append({
             'ticker': sig['ticker'], 'direction': sig['direction'],
             'entry': sig['entry'], 'stop': sig['stop'],
-            'be_price': sig['entry'] - BE_LEVEL * sig['risk'] if sig['direction'] == 'ШОРТ' else sig['entry'] + BE_LEVEL * sig['risk'],
-            'tp3': sig['entry'] - TARGET_R * sig['risk'] if sig['direction'] == 'ШОРТ' else sig['entry'] + TARGET_R * sig['risk'],
+            'be_price': bu, 'tp3': tp,
             'risk': sig['risk'], 'be': False,
             'open_ts': sig['last_ts'], 'last_ts': sig['last_ts'],
             'current_price': sig['current_price']
@@ -297,7 +279,7 @@ def scan_market():
         print("📭 Новых сигналов не найдено")
 
     save_state(state)
-    print(f"💾 state.json сохранён: открытых {len(state['trades'])}, закрыто всего {state['stats']['n']}")
+    print(f"💾 state.json: открытых {len(state['trades'])}, закрыто всего {state['stats']['n']}")
 
 if __name__ == '__main__':
     if not TELEGRAM_TOKEN or not CHAT_ID:
