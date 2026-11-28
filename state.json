@@ -1,26 +1,12 @@
 {
- "trades": [
-  {
-   "ticker": "XAUT/USDT",
-   "direction": "ШОРТ",
-   "entry": 3655.7,
-   "stop": 3662.3,
-   "be_price": 3645.7999999999993,
-   "tp3": 3635.8999999999987,
-   "risk": 6.600000000000364,
-   "be": false,
-   "open_ts": 1795833900000,
-   "last_ts": 1795861800000,
-   "current_price": 3658.3,
-   "active": true
+  "trades": [...],
+  "stats": {
+    "n": 0,
+    "win": 0,
+    "be": 0,
+    "loss": 0,
+    "timeout": 0,
+    "miss": 0,
+    "total_r": 0.0
   }
- ],
- "stats": {
-  "n": 4,
-  "win": 0,
-  "be": 1,
-  "loss": 3,
-  "timeout": 0,
-  "total_r": -3.0
- }
 }
