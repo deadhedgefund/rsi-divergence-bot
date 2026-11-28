@@ -25,10 +25,12 @@ MAX_HOLD_BARS = 200     # ~2 суток, потом закрытие по рын
 STATE_FILE = 'state.json'
 BAR_MS = 15 * 60 * 1000
 
-# Единственная протестированная выборка: 8 пар, M15, OKX, 1 год, 3138 сделок
+# Топ-15: 8 базовых (годовой бэктест) + 7 по мини-бэктесту 180 дней (EV >= +0.40R)
 TESTED_TICKERS = [
     'BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'XRP/USDT',
     'ADA/USDT', 'DOGE/USDT', 'AVAX/USDT', 'LINK/USDT',
+    'HYPE/USDT', 'UNI/USDT', 'SUI/USDT', 'NEAR/USDT',
+    'PEPE/USDT', 'WLD/USDT', 'ZEC/USDT',
 ]
 
 # ---------- СОСТОЯНИЕ ----------
