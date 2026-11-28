@@ -10,8 +10,9 @@
    "risk": 6.600000000000364,
    "be": false,
    "open_ts": 1795833900000,
-   "last_ts": 1795860900000,
-   "current_price": 3658.3
+   "last_ts": 1795861800000,
+   "current_price": 3658.3,
+   "active": true
   }
  ],
  "stats": {
