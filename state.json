@@ -12,8 +12,23 @@
    "be": false,
    "active": true,
    "open_ts": 1796057100000,
-   "last_ts": 1796058900000,
+   "last_ts": 1796059800000,
    "current_price": 70.9
+  },
+  {
+   "ticker": "ZEC/USDT",
+   "ohlcv_symbol": "ZEC/USDT",
+   "direction": "ШОРТ",
+   "entry": 772.29,
+   "stop": 791.84,
+   "be_price": 742.9649999999999,
+   "tp3": 713.6399999999998,
+   "risk": 19.550000000000068,
+   "be": false,
+   "active": false,
+   "open_ts": 1796059800000,
+   "last_ts": 1796059800000,
+   "current_price": 773.86
   }
  ],
  "stats": {
