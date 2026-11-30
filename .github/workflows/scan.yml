@@ -1,5 +1,8 @@
 name: RSI Divergence Scanner (OKX Top-15)
 
+on:
+  workflow_dispatch:
+  
 permissions:
   contents: write
 
