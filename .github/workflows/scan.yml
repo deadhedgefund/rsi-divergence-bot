@@ -1,9 +1,9 @@
-name: RSI Divergence Scanner (Bybit Top-15)
+name: RSI Divergence Scanner (OKX Top-15)
 
 on:
   schedule:
-    - cron: '*/30 5-20 * * *'   # 8:00–23:30 МСК
-    - cron: '0 21 * * *'        # 00:00 МСК
+    - cron: '*/15 5-20 * * *'   # каждые 15 мин с 8:00 до 23:45 МСК
+    - cron: '0 21 * * *'        # 00:00 МСК — финальный скан дня
   workflow_dispatch:
 
 permissions:
