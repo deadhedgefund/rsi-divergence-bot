@@ -1,43 +1,12 @@
 {
- "trades": [
-  {
-   "ticker": "SOL/USDT",
-   "ohlcv_symbol": "SOL/USDT",
-   "direction": "ЛОНГ",
-   "entry": 70.86,
-   "stop": 70.17,
-   "be_price": 71.895,
-   "tp3": 72.92999999999999,
-   "risk": 0.6899999999999977,
-   "be": false,
-   "active": true,
-   "open_ts": 1796057100000,
-   "last_ts": 1796071500000,
-   "current_price": 70.9
-  },
-  {
-   "ticker": "ZEC/USDT",
-   "ohlcv_symbol": "ZEC/USDT",
-   "direction": "ШОРТ",
-   "entry": 772.29,
-   "stop": 791.84,
-   "be_price": 742.9649999999999,
-   "tp3": 713.6399999999998,
-   "risk": 19.550000000000068,
-   "be": false,
-   "active": true,
-   "open_ts": 1796059800000,
-   "last_ts": 1796071500000,
-   "current_price": 773.86
-  }
- ],
+ "trades": [],
  "stats": {
-  "n": 0,
-  "win": 0,
+  "n": 2,
+  "win": 1,
   "be": 0,
-  "loss": 0,
+  "loss": 1,
   "timeout": 0,
   "miss": 0,
-  "total_r": 0.0
+  "total_r": 2.0
  }
 }
