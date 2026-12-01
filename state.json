@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796138100000,
-   "last_ts": 1796152500000,
+   "last_ts": 1796153400000,
    "current_price": 69.494
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796139900000,
-   "last_ts": 1796152500000,
+   "last_ts": 1796153400000,
    "current_price": 73.44
   },
   {
@@ -42,8 +42,23 @@
    "be": false,
    "active": true,
    "open_ts": 1796139900000,
-   "last_ts": 1796152500000,
+   "last_ts": 1796153400000,
    "current_price": 0.6802
+  },
+  {
+   "ticker": "LINK/USDT",
+   "ohlcv_symbol": "LINK/USDT",
+   "direction": "ЛОНГ",
+   "entry": 9.117,
+   "stop": 9.082,
+   "be_price": 9.169500000000001,
+   "tp3": 9.222000000000001,
+   "risk": 0.03500000000000014,
+   "be": false,
+   "active": false,
+   "open_ts": 1796153400000,
+   "last_ts": 1796153400000,
+   "current_price": 9.129
   }
  ],
  "stats": {
