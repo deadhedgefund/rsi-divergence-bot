@@ -1,5 +1,21 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "ZEC/USDT",
+   "ohlcv_symbol": "ZEC/USDT",
+   "direction": "ЛОНГ",
+   "entry": 842.11,
+   "stop": 835.47,
+   "be_price": 852.0699999999999,
+   "tp3": 862.03,
+   "risk": 6.639999999999986,
+   "be": false,
+   "active": false,
+   "open_ts": 1796118300000,
+   "last_ts": 1796118300000,
+   "current_price": 837.24
+  }
+ ],
  "stats": {
   "n": 4,
   "win": 1,
