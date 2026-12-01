@@ -1,21 +1,6 @@
 {
  "trades": [
   {
-   "ticker": "BTC/USDT",
-   "ohlcv_symbol": "BTC/USDT",
-   "direction": "ШОРТ",
-   "entry": 60509.1,
-   "stop": 60756.7,
-   "be_price": 60137.7,
-   "tp3": 59766.3,
-   "risk": 247.59999999999854,
-   "be": false,
-   "active": true,
-   "open_ts": 1796107500000,
-   "last_ts": 1796111100000,
-   "current_price": 60585.9
-  },
-  {
    "ticker": "HYPE/USDT",
    "ohlcv_symbol": "HYPE/USDT",
    "direction": "ШОРТ",
@@ -27,17 +12,17 @@
    "be": false,
    "active": true,
    "open_ts": 1796109300000,
-   "last_ts": 1796111100000,
+   "last_ts": 1796112000000,
    "current_price": 69.005
   }
  ],
  "stats": {
-  "n": 2,
+  "n": 3,
   "win": 1,
   "be": 0,
-  "loss": 1,
+  "loss": 2,
   "timeout": 0,
   "miss": 0,
-  "total_r": 2.0
+  "total_r": 1.0
  }
 }
