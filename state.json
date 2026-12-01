@@ -1,5 +1,36 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "BTC/USDT",
+   "ohlcv_symbol": "BTC/USDT",
+   "direction": "ШОРТ",
+   "entry": 61271.1,
+   "stop": 61500.0,
+   "be_price": 60927.75,
+   "tp3": 60584.399999999994,
+   "risk": 228.90000000000146,
+   "be": false,
+   "active": false,
+   "open_ts": 1796127300000,
+   "last_ts": 1796127300000,
+   "current_price": 61211.2
+  },
+  {
+   "ticker": "WLD/USDT",
+   "ohlcv_symbol": "WLD/USDT",
+   "direction": "ШОРТ",
+   "entry": 0.2496,
+   "stop": 0.2514,
+   "be_price": 0.24689999999999995,
+   "tp3": 0.24419999999999992,
+   "risk": 0.0018000000000000238,
+   "be": false,
+   "active": false,
+   "open_ts": 1796127300000,
+   "last_ts": 1796127300000,
+   "current_price": 0.2496
+  }
+ ],
  "stats": {
   "n": 5,
   "win": 1,
