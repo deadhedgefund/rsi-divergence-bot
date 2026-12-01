@@ -12,8 +12,23 @@
    "be": false,
    "active": true,
    "open_ts": 1796118300000,
-   "last_ts": 1796119200000,
+   "last_ts": 1796120100000,
    "current_price": 837.24
+  },
+  {
+   "ticker": "ETH/USDT",
+   "ohlcv_symbol": "ETH/USDT",
+   "direction": "ШОРТ",
+   "entry": 1702.88,
+   "stop": 1716.81,
+   "be_price": 1681.9850000000004,
+   "tp3": 1661.0900000000006,
+   "risk": 13.929999999999836,
+   "be": false,
+   "active": false,
+   "open_ts": 1796120100000,
+   "last_ts": 1796120100000,
+   "current_price": 1706.17
   }
  ],
  "stats": {
