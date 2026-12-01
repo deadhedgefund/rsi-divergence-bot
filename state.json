@@ -12,8 +12,23 @@
    "be": false,
    "active": true,
    "open_ts": 1796107500000,
-   "last_ts": 1796108400000,
+   "last_ts": 1796109300000,
    "current_price": 60585.9
+  },
+  {
+   "ticker": "HYPE/USDT",
+   "ohlcv_symbol": "HYPE/USDT",
+   "direction": "ШОРТ",
+   "entry": 69.205,
+   "stop": 69.783,
+   "be_price": 68.338,
+   "tp3": 67.47099999999999,
+   "risk": 0.578000000000003,
+   "be": false,
+   "active": false,
+   "open_ts": 1796109300000,
+   "last_ts": 1796109300000,
+   "current_price": 69.005
   }
  ],
  "stats": {
