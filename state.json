@@ -10,9 +10,9 @@
    "tp3": 862.03,
    "risk": 6.639999999999986,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796118300000,
-   "last_ts": 1796118300000,
+   "last_ts": 1796119200000,
    "current_price": 837.24
   }
  ],
