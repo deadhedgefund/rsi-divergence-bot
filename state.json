@@ -1,5 +1,21 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "HYPE/USDT",
+   "ohlcv_symbol": "HYPE/USDT",
+   "direction": "ШОРТ",
+   "entry": 69.588,
+   "stop": 72.2,
+   "be_price": 65.66999999999999,
+   "tp3": 61.75199999999997,
+   "risk": 2.612000000000009,
+   "be": false,
+   "active": false,
+   "open_ts": 1796138100000,
+   "last_ts": 1796138100000,
+   "current_price": 69.494
+  }
+ ],
  "stats": {
   "n": 7,
   "win": 3,
