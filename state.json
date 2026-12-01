@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796118300000,
-   "last_ts": 1796120100000,
+   "last_ts": 1796121000000,
    "current_price": 837.24
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": false,
    "open_ts": 1796120100000,
-   "last_ts": 1796120100000,
+   "last_ts": 1796121000000,
    "current_price": 1706.17
   }
  ],
