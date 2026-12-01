@@ -1,5 +1,21 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "BTC/USDT",
+   "ohlcv_symbol": "BTC/USDT",
+   "direction": "ШОРТ",
+   "entry": 60509.1,
+   "stop": 60756.7,
+   "be_price": 60137.7,
+   "tp3": 59766.3,
+   "risk": 247.59999999999854,
+   "be": false,
+   "active": false,
+   "open_ts": 1796107500000,
+   "last_ts": 1796107500000,
+   "current_price": 60585.9
+  }
+ ],
  "stats": {
   "n": 2,
   "win": 1,
