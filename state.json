@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796138100000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 69.494
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 1673.65
   },
   {
@@ -42,7 +42,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 72.61
   },
   {
@@ -57,7 +57,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 0.9429
   },
   {
@@ -72,7 +72,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 0.1489
   },
   {
@@ -87,7 +87,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 0.05936
   },
   {
@@ -102,7 +102,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 6.491
   },
   {
@@ -117,7 +117,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 8.95
   },
   {
@@ -132,7 +132,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 0.05884
   },
   {
@@ -147,7 +147,7 @@
    "be": true,
    "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 0.6689
   },
   {
@@ -162,7 +162,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796234400000,
-   "last_ts": 1796242500000,
+   "last_ts": 1796243400000,
    "current_price": 59469.0
   }
  ],
