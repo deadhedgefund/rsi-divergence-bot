@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796138100000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 69.494
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 1673.65
   },
   {
@@ -42,7 +42,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 72.61
   },
   {
@@ -57,7 +57,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.9429
   },
   {
@@ -72,7 +72,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.1489
   },
   {
@@ -87,7 +87,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.05936
   },
   {
@@ -102,7 +102,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 6.491
   },
   {
@@ -117,7 +117,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 8.95
   },
   {
@@ -130,9 +130,9 @@
    "tp3": 0.9456999999999999,
    "risk": 0.0032999999999999696,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.9345
   },
   {
@@ -145,9 +145,9 @@
    "tp3": 0.14909999999999993,
    "risk": 0.0006999999999999784,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.1468
   },
   {
@@ -160,9 +160,9 @@
    "tp3": 0.059829999999999994,
    "risk": 0.0003599999999999992,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.05884
   },
   {
@@ -175,9 +175,9 @@
    "tp3": 0.6809999999999999,
    "risk": 0.0041999999999999815,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796230800000,
+   "last_ts": 1796231700000,
    "current_price": 0.6689
   }
  ],
