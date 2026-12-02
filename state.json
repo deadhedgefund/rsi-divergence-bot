@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796138100000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 69.494
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 1673.65
   },
   {
@@ -42,7 +42,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 72.61
   },
   {
@@ -57,7 +57,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 0.9429
   },
   {
@@ -72,7 +72,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 0.1489
   },
   {
@@ -87,7 +87,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 0.05936
   },
   {
@@ -102,7 +102,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 6.491
   },
   {
@@ -117,38 +117,8 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 8.95
-  },
-  {
-   "ticker": "XRP/USDT",
-   "ohlcv_symbol": "XRP/USDT",
-   "direction": "ЛОНГ",
-   "entry": 0.9358,
-   "stop": 0.9325,
-   "be_price": 0.94075,
-   "tp3": 0.9456999999999999,
-   "risk": 0.0032999999999999696,
-   "be": false,
-   "active": true,
-   "open_ts": 1796230800000,
-   "last_ts": 1796235300000,
-   "current_price": 0.9345
-  },
-  {
-   "ticker": "ADA/USDT",
-   "ohlcv_symbol": "ADA/USDT",
-   "direction": "ЛОНГ",
-   "entry": 0.147,
-   "stop": 0.1463,
-   "be_price": 0.14804999999999996,
-   "tp3": 0.14909999999999993,
-   "risk": 0.0006999999999999784,
-   "be": false,
-   "active": true,
-   "open_ts": 1796230800000,
-   "last_ts": 1796235300000,
-   "current_price": 0.1468
   },
   {
    "ticker": "DOGE/USDT",
@@ -162,7 +132,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 0.05884
   },
   {
@@ -177,7 +147,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796230800000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 0.6689
   },
   {
@@ -192,17 +162,17 @@
    "be": false,
    "active": true,
    "open_ts": 1796234400000,
-   "last_ts": 1796235300000,
+   "last_ts": 1796236200000,
    "current_price": 59469.0
   }
  ],
  "stats": {
-  "n": 12,
+  "n": 14,
   "win": 3,
   "be": 1,
-  "loss": 8,
+  "loss": 10,
   "timeout": 0,
   "miss": 1,
-  "total_r": 1.0
+  "total_r": -1.0
  }
 }
