@@ -12,62 +12,17 @@
    "be": false,
    "active": true,
    "open_ts": 1796138100000,
-   "last_ts": 1796157900000,
+   "last_ts": 1796186700000,
    "current_price": 69.494
-  },
-  {
-   "ticker": "SOL/USDT",
-   "ohlcv_symbol": "SOL/USDT",
-   "direction": "ЛОНГ",
-   "entry": 73.49,
-   "stop": 72.61,
-   "be_price": 74.80999999999999,
-   "tp3": 76.12999999999998,
-   "risk": 0.8799999999999955,
-   "be": false,
-   "active": true,
-   "open_ts": 1796139900000,
-   "last_ts": 1796157900000,
-   "current_price": 73.44
-  },
-  {
-   "ticker": "SUI/USDT",
-   "ohlcv_symbol": "SUI/USDT",
-   "direction": "ЛОНГ",
-   "entry": 0.6781,
-   "stop": 0.6686,
-   "be_price": 0.6923500000000001,
-   "tp3": 0.7066000000000002,
-   "risk": 0.009500000000000064,
-   "be": false,
-   "active": true,
-   "open_ts": 1796139900000,
-   "last_ts": 1796157900000,
-   "current_price": 0.6802
-  },
-  {
-   "ticker": "LINK/USDT",
-   "ohlcv_symbol": "LINK/USDT",
-   "direction": "ЛОНГ",
-   "entry": 9.117,
-   "stop": 9.082,
-   "be_price": 9.169500000000001,
-   "tp3": 9.222000000000001,
-   "risk": 0.03500000000000014,
-   "be": false,
-   "active": true,
-   "open_ts": 1796153400000,
-   "last_ts": 1796157900000,
-   "current_price": 9.129
   }
  ],
  "stats": {
-  "n": 7,
+  "n": 10,
   "win": 3,
   "be": 1,
-  "loss": 3,
+  "loss": 6,
   "timeout": 0,
   "miss": 1,
-  "total_r": 6.0
+  "total_r": 3.0
  }
 }
