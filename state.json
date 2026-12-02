@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796138100000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 69.494
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 1673.65
   },
   {
@@ -42,7 +42,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 72.61
   },
   {
@@ -57,7 +57,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 0.9429
   },
   {
@@ -72,7 +72,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 0.1489
   },
   {
@@ -87,7 +87,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 0.05936
   },
   {
@@ -102,7 +102,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 6.491
   },
   {
@@ -117,23 +117,8 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 8.95
-  },
-  {
-   "ticker": "UNI/USDT",
-   "ohlcv_symbol": "UNI/USDT",
-   "direction": "ШОРТ",
-   "entry": 4.823,
-   "stop": 4.909,
-   "be_price": 4.694000000000001,
-   "tp3": 4.565000000000002,
-   "risk": 0.08599999999999941,
-   "be": false,
-   "active": true,
-   "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
-   "current_price": 4.835
   },
   {
    "ticker": "WLD/USDT",
@@ -147,17 +132,17 @@
    "be": false,
    "active": true,
    "open_ts": 1796202900000,
-   "last_ts": 1796211000000,
+   "last_ts": 1796211900000,
    "current_price": 0.2422
   }
  ],
  "stats": {
-  "n": 10,
+  "n": 11,
   "win": 3,
   "be": 1,
-  "loss": 6,
+  "loss": 7,
   "timeout": 0,
   "miss": 1,
-  "total_r": 3.0
+  "total_r": 2.0
  }
 }
