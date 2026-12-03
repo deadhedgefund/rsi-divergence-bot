@@ -12,8 +12,8 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796306400000,
-   "last_ts": 1796324400000,
-   "bars_held": 5
+   "last_ts": 1796328000000,
+   "bars_held": 6
   }
  ],
  "stats": {
@@ -25,5 +25,5 @@
   "miss": 0,
   "total_r": 0.0
  },
- "last_scan_h1_ts": 1796324400000
+ "last_scan_h1_ts": 1796328000000
 }
