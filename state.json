@@ -10,9 +10,9 @@
    "tp3": 0.15110000000000007,
    "risk": 0.0031000000000000194,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796283000000,
-   "last_ts": 1796285700000,
+   "last_ts": 1796286600000,
    "current_price": 0.1401
   },
   {
@@ -27,8 +27,38 @@
    "be": false,
    "active": true,
    "open_ts": 1796283000000,
-   "last_ts": 1796285700000,
+   "last_ts": 1796286600000,
    "current_price": 3.107
+  },
+  {
+   "ticker": "PEPE/USDT",
+   "ohlcv_symbol": "PEPE/USDT",
+   "direction": "ЛОНГ",
+   "entry": 3.2826e-06,
+   "stop": 3.2285e-06,
+   "be_price": 3.36375e-06,
+   "tp3": 3.4449000000000003e-06,
+   "risk": 5.410000000000004e-08,
+   "be": false,
+   "active": false,
+   "open_ts": 1796286600000,
+   "last_ts": 1796286600000,
+   "current_price": 3.296e-06
+  },
+  {
+   "ticker": "WLD/USDT",
+   "ohlcv_symbol": "WLD/USDT",
+   "direction": "ЛОНГ",
+   "entry": 0.2326,
+   "stop": 0.2288,
+   "be_price": 0.2383,
+   "tp3": 0.244,
+   "risk": 0.003799999999999998,
+   "be": false,
+   "active": false,
+   "open_ts": 1796286600000,
+   "last_ts": 1796286600000,
+   "current_price": 0.2341
   }
  ],
  "stats": {
