@@ -1,5 +1,21 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "NEAR/USDT",
+   "ohlcv_symbol": "NEAR/USDT",
+   "direction": "ЛОНГ",
+   "entry": 3.406542857142857,
+   "stop": 3.2475714285714288,
+   "notified_stop": 3.2475714285714288,
+   "best": 3.406542857142857,
+   "risk": 0.15897142857142832,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796306400000,
+   "last_ts": 1796306400000,
+   "bars_held": 0
+  }
+ ],
  "stats": {
   "n": 0,
   "win": 0,
@@ -9,5 +25,5 @@
   "miss": 0,
   "total_r": 0.0
  },
- "last_scan_h1_ts": 1796302800000
+ "last_scan_h1_ts": 1796306400000
 }
