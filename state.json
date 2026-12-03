@@ -1,62 +1,13 @@
 {
- "trades": [
-  {
-   "ticker": "NEAR/USDT",
-   "ohlcv_symbol": "NEAR/USDT",
-   "direction": "ЛОНГ",
-   "entry": 3.127,
-   "stop": 2.997,
-   "be_price": 3.3219999999999996,
-   "tp3": 3.5169999999999995,
-   "risk": 0.1299999999999999,
-   "be": false,
-   "active": true,
-   "open_ts": 1796283000000,
-   "last_ts": 1796302800000,
-   "current_price": 3.107
-  }
- ],
+ "trades": [],
  "stats": {
-  "n": 32,
-  "win": 12,
-  "be": 2,
-  "loss": 18,
+  "n": 0,
+  "win": 0,
+  "be": 0,
+  "loss": 0,
   "timeout": 0,
-  "miss": 3,
-  "total_r": 18.0
+  "miss": 0,
+  "total_r": 0.0
  },
- "by_ticker": {
-  "ZEC/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 1,
-   "total_r": -1.0
-  },
-  "ADA/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 1,
-   "total_r": -1.0
-  },
-  "UNI/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 1,
-   "total_r": -1.0
-  },
-  "WLD/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 1,
-   "total_r": -1.0
-  }
- }
+ "last_scan_h1_ts": 0
 }
