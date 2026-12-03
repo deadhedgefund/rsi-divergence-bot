@@ -1,4 +1,4 @@
-name: RSI Divergence Scanner (OKX Top-15)
+name: Squeeze Breakout Scanner (OKX H1)
 
 on:
   workflow_dispatch:
