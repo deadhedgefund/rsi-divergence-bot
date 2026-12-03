@@ -78,7 +78,7 @@ def save_state(state):
         json.dump(state, f, ensure_ascii=False, indent=1)
 
 
-# ---------- TELEGRAM ----------
+# ---------- TELEGRAM И СТАТИСТИКА ----------
 def send_telegram(message):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {'chat_id': CHAT_ID, 'text': message, 'parse_mode': 'HTML'}
@@ -92,14 +92,55 @@ def send_telegram(message):
         print(f"❌ Ошибка Telegram: {e}")
 
 
+def update_ticker_stats(state, ticker, status, r):
+    bt = state.setdefault('by_ticker', {})
+    row = bt.setdefault(ticker, {'n': 0, 'pos': 0, 'win': 0, 'be': 0, 'loss': 0, 'total_r': 0.0})
+    row['n'] += 1
+    row['total_r'] = round(row['total_r'] + r, 2)
+    if r > 0:
+        row['pos'] += 1
+    elif r == 0:
+        row['be'] += 1
+    else:
+        row['loss'] += 1
+    if status == 'WIN':
+        row['win'] += 1
+
+
 def stats_line(state):
     s = state['stats']
-    total_signals = s['n'] + s.get('miss', 0)
-    if total_signals == 0:
+    if s['n'] + s.get('miss', 0) == 0:
         return "📊 Статистика: сигналов пока нет"
+
+    bt = state.get('by_ticker', {})
+    header = f"{'Монета':<6} {'Сд':>2} {'+':>2} {'BE':>2} {'-':>2} {'WR%':>4} {'Итог':>6}"
+    sep = "-" * len(header)
+    lines = [header, sep]
+
+    sum_pos = sum_win = 0
+    for k in sorted(bt.keys()):
+        row = bt[k]
+        if row['n'] == 0:
+            continue
+        label = k.replace('/USDT', '')[:6]
+        wr = round(row['win'] / row['n'] * 100)
+        lines.append(
+            f"{label:<6} {row['n']:>2} {row['pos']:>2} {row['be']:>2} {row['loss']:>2} {wr:>3}% {row['total_r']:>+5.1f}R"
+        )
+        sum_pos += row['pos']
+        sum_win += row['win']
+
+    lines.append(sep)
+    tot_wr = round(s['win'] / s['n'] * 100) if s['n'] > 0 else 0
+    tot_pos = sum_pos + max(0, s['win'] - sum_win)
+    tot_loss = max(0, s['n'] - tot_pos - s['be'])
+    lines.append(
+        f"{'ИТОГО':<6} {s['n']:>2} {tot_pos:>2} {s['be']:>2} {tot_loss:>2} {tot_wr:>3}% {s['total_r']:>+5.1f}R"
+    )
+
     ev = s['total_r'] / s['n'] if s['n'] > 0 else 0.0
-    return (f"📊 Сигналов: {total_signals} (сделок: {s['n']}, промахов: {s.get('miss', 0)})\n"
-            f"   ✅ {s['win']} | ➖ {s['be']} | ❌ {s['loss']} | ⏰ {s['timeout']}\n"
+    table_str = "\n".join(lines)
+    return (f"<pre>{table_str}</pre>\n"
             f"💰 Суммарно: {s['total_r']:+.1f}R | EV: {ev:+.2f}R")
 
 
@@ -131,7 +172,6 @@ def update_open_trades(state, exchange, markets):
                 continue
 
             df = pd.DataFrame(candles, columns=['ts', 'O', 'H', 'L', 'C', 'V'])
-            # Строго закрытые свечи, новее last_ts
             df = df[(df['ts'] < bar_open_ms) & (df['ts'] > tr['last_ts'])].sort_values('ts').reset_index(drop=True)
 
             outcome = None
@@ -140,7 +180,6 @@ def update_open_trades(state, exchange, markets):
                 tr['last_ts'] = int(row['ts'])
 
                 if not tr.get('active', False):
-                    # === СДЕЛКА ЕЩЁ НЕ АКТИВИРОВАНА: лимитник стоит на entry ===
                     if tr['direction'] == 'ШОРТ':
                         if l <= tr['entry']:
                             tr['active'] = True
@@ -150,7 +189,7 @@ def update_open_trades(state, exchange, markets):
                         elif h >= tr['stop']:
                             outcome = ('MISS', 0.0, 'цена не дошла до входа (стоп пробит до активации)')
                             break
-                    else:  # ЛОНГ
+                    else:
                         if h >= tr['entry']:
                             tr['active'] = True
                             if l <= tr['stop']:
@@ -160,7 +199,6 @@ def update_open_trades(state, exchange, markets):
                             outcome = ('MISS', 0.0, 'цена не дошла до входа (стоп пробит до активации)')
                             break
                 else:
-                    # === СДЕЛКА АКТИВИРОВАНА: БУ / стоп / цель ===
                     if tr['direction'] == 'ШОРТ':
                         if not tr['be']:
                             if h >= tr['stop']:
@@ -178,7 +216,7 @@ def update_open_trades(state, exchange, markets):
                             if l <= tr['tp3']:
                                 outcome = ('WIN', 3.0, 'цель 3R')
                                 break
-                    else:  # ЛОНГ
+                    else:
                         if not tr['be']:
                             if l <= tr['stop']:
                                 outcome = ('LOSS', -1.0, 'стоп-лосс')
@@ -216,33 +254,27 @@ def update_open_trades(state, exchange, markets):
 
             if status == 'MISS':
                 s['miss'] = s.get('miss', 0) + 1
-                msg = f"""
-⏸️ <b>ПРОМАХ: сделка не активировалась</b>
+                msg = f"""⏸️ <b>ПРОМАХ: сделка не активировалась</b>
 
 💰 {tr['ticker']} | {tr['direction']}
 📍 Вход: {fmt_price(tr['entry'])} — цена не дошла
 🏁 Причина: {reason}
-💵 Убытка нет
 
-{stats_line(state)}
-"""
+{stats_line(state)}"""
             else:
                 s['n'] += 1
                 s['total_r'] += r
                 key = 'win' if status == 'WIN' else 'be' if status == 'BE' else 'loss' if status == 'LOSS' else 'timeout'
                 s[key] += 1
+                update_ticker_stats(state, tr['ticker'], status, r)
                 emoji = {'WIN': '🏆', 'BE': '➖', 'LOSS': '❌', 'TIMEOUT': '⏰'}[status]
-                msg = f"""
-{emoji} <b>СДЕЛКА ЗАКРЫТА: {status} {r:+.1f}R</b>
+                msg = f"""{emoji} <b>СДЕЛКА ЗАКРЫТА: {status} {r:+.1f}R</b>
 
 💰 {tr['ticker']} | {tr['direction']}
 📍 Вход: {fmt_price(tr['entry'])}
-🏁 Причина: {reason}
-🔄 БУ срабатывал: {'да' if tr['be'] else 'нет'}
 ⏱️ В сделке: {bars_open} свечей ({bars_open * 0.25:.1f} ч)
 
-{stats_line(state)}
-"""
+{stats_line(state)}"""
             send_telegram(msg)
             print(f"🏁 {tr['ticker']} {tr['direction']} → {status} {r:+.1f}R")
 
@@ -347,7 +379,7 @@ def scan_market():
 
             candles = exchange.fetch_ohlcv(ohlcv_symbol, '15m', limit=LOOKBACK_BARS)
             df = pd.DataFrame(candles, columns=['ts', 'Open', 'High', 'Low', 'Close', 'Volume'])
-            df = df[df['ts'] < bar_open_ms].sort_values('ts').reset_index(drop=True)  # строго закрытые свечи
+            df = df[df['ts'] < bar_open_ms].sort_values('ts').reset_index(drop=True)
             if len(df) < 50:
                 continue
 
@@ -378,8 +410,7 @@ def scan_market():
             tp = sig['entry'] + TARGET_R * sig['risk']
 
         market_label = "OKX Swap" if sig['ohlcv_symbol'].endswith(':USDT') else "OKX"
-        msg = f"""
-{sig['type']} ДИВЕРГЕНЦИЯ RSI
+        msg = f"""{sig['type']} ДИВЕРГЕНЦИЯ RSI
 
 💰 <b>{sig['ticker']}</b>
 📊 Направление: {sig['direction']}
@@ -394,8 +425,7 @@ def scan_market():
 ⏱️ Свежесть: {sig['bars_ago']} свечей назад
 ⏰ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}
 
-<i>Данные: {market_label} | M15 | Сделка активируется при достижении входа. Бот отследит до закрытия.</i>
-"""
+<i>Данные: {market_label} | M15 | Сделка активируется при достижении входа. Бот отследит до закрытия.</i>"""
         send_telegram(msg)
         state['trades'].append({
             'ticker': sig['ticker'], 'ohlcv_symbol': sig['ohlcv_symbol'],
