@@ -7,20 +7,22 @@ import sys
 import json
 from datetime import datetime, timezone
 
-# === НАСТРОЙКИ ===
+# === НАСТРОЙКИ СТРАТЕГИИ (ВАРИАНТ Б) ===
 TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN')
 CHAT_ID = os.environ.get('CHAT_ID')
 
 BB_PERIOD = 20
 BB_MULT = 2.0
 ATR_PERIOD = 14
-KC_MULT = 1.5               # ширина Келтнера = 2 * 1.5 * ATR = 3.0 * ATR
-SQUEEZE_BARS = 2            # мин. свечей сжатия подряд перед пробоем
+KC_MULT = 1.5               # ширина Келтнера = 3.0 * ATR
+SQUEEZE_BARS = 2            # свечей сжатия подряд перед пробоем
+PULLBACK_ATR = 0.2          # лимитка на микро-откат 0.2 ATR от цены закрытия
 STOP_ATR = 1.5              # начальный стоп 1.5 ATR
-TRAIL_ATR = 2.5             # трейлинг-стоп 2.5 ATR от лучшего хая/лоя
-MIN_RISK_PCT = 0.003        # мин. стоп 0.3% (отсекает микро-шум под комиссию)
-MAX_HOLD_BARS = 150         # ~6.25 суток удержания H1
-TRAIL_NOTIFY_STEP_R = 0.30  # шаг уведомления в Telegram о подтяжке стопа (в R)
+TRAIL_ATR = 2.5             # трейлинг 2.5 ATR от лучшего хая/лоя
+LIMIT_WAIT_BARS = 2         # лимитка ждёт исполнения до 2 часов
+MIN_RISK_PCT = 0.003        # мин. риск 0.3%
+MAX_HOLD_BARS = 150         # макс. удержание ~6 суток
+TRAIL_NOTIFY_STEP_R = 0.30  # шаг уведомления о подтяжке стопа (в R)
 
 STATE_FILE = 'state.json'
 H1_MS = 60 * 60 * 1000
@@ -174,7 +176,7 @@ def fetch_h1_with_indicators(exchange, ohlcv_symbol):
 
 
 def fetch_h4_trend(exchange, ohlcv_symbol):
-    """Возвращает ('UP' / 'DOWN', ema20, ema50) строго по последнему закрытому H4 бару."""
+    """Возвращает ('UP' / 'DOWN') строго по последнему закрытому H4 бару."""
     h4_open_ms = current_bar_open_ms(H4_MS)
     candles = exchange.fetch_ohlcv(ohlcv_symbol, '4h', limit=200)
     if not candles:
@@ -188,7 +190,7 @@ def fetch_h4_trend(exchange, ohlcv_symbol):
     return ('UP' if ema20 > ema50 else 'DOWN', ema20, ema50)
 
 
-# ---------- УЧЁТ ОТКРЫТЫХ СДЕЛОК И ТРЕЙЛИНГ-СТОП ----------
+# ---------- УЧЁТ ОТКРЫТЫХ СДЕЛОК (ЛИМИТНИК + ТРЕЙЛИНГ) ----------
 def update_open_trades(state, exchange, markets):
     still_open = []
     h1_cache = {}
@@ -217,9 +219,37 @@ def update_open_trades(state, exchange, markets):
             for _, row in new_bars.iterrows():
                 h, l, c, atr = float(row['H']), float(row['L']), float(row['C']), float(row['ATR'])
                 tr['last_ts'] = int(row['ts'])
+
+                # 1) Сделка ещё в ожидании лимитника (PENDING)
+                if not tr.get('active', False):
+                    tr['wait_bars'] = tr.get('wait_bars', 0) + 1
+
+                    # Честное касание цены входа
+                    if tr['direction'] == 'ЛОНГ':
+                        if l <= tr['entry']:
+                            tr['active'] = True
+                            if l <= tr['stop']:
+                                outcome = ('LOSS', -1.0, 'стоп в свече активации')
+                                break
+                        elif tr['wait_bars'] >= LIMIT_WAIT_BARS:
+                            outcome = ('MISS', 0.0, f'цена не откатила до лимитника за {LIMIT_WAIT_BARS} ч')
+                            break
+                    else:  # ШОРТ
+                        if h >= tr['entry']:
+                            tr['active'] = True
+                            if h >= tr['stop']:
+                                outcome = ('LOSS', -1.0, 'стоп в свече активации')
+                                break
+                        elif tr['wait_bars'] >= LIMIT_WAIT_BARS:
+                            outcome = ('MISS', 0.0, f'цена не откатила до лимитника за {LIMIT_WAIT_BARS} ч')
+                            break
+
+                    if not tr.get('active', False):
+                        continue
+
+                # 2) Сделка АКТИВНА: отслеживание трейлинг-стопа
                 tr['bars_held'] = tr.get('bars_held', 0) + 1
 
-                # 1) Сначала проверяем, не сработал ли текущий стоп на этой свече
                 if tr['direction'] == 'ЛОНГ':
                     if l <= tr['stop']:
                         r_val = round((tr['stop'] - tr['entry']) / tr['risk'], 2)
@@ -227,7 +257,6 @@ def update_open_trades(state, exchange, markets):
                         reason = f"трейлинг-стоп ({r_val:+.2f}R)" if r_val >= 0 else "стоп-лосс"
                         outcome = (status, r_val, reason)
                         break
-                    # 2) Если не выбило — обновляем лучший хай и подтягиваем трейлинг вверх
                     tr['best'] = max(tr['best'], h)
                     tr['stop'] = max(tr['stop'], tr['best'] - TRAIL_ATR * atr)
                 else:
@@ -240,7 +269,7 @@ def update_open_trades(state, exchange, markets):
                     tr['best'] = min(tr['best'], l)
                     tr['stop'] = min(tr['stop'], tr['best'] + TRAIL_ATR * atr)
 
-                # 3) Таймаут
+                # Таймаут удержания
                 if tr['bars_held'] >= MAX_HOLD_BARS:
                     r_val = round(((c - tr['entry']) / tr['risk'] if tr['direction'] == 'ЛОНГ' else (tr['entry'] - c) / tr['risk']), 2)
                     status = 'WIN' if r_val > 0 else ('BE' if r_val == 0 else 'LOSS')
@@ -248,67 +277,79 @@ def update_open_trades(state, exchange, markets):
                     break
 
             if outcome is None:
-                # Проверяем, нужно ли отправить уведомление о подтяжке стопа
-                notified_stop = tr.get('notified_stop', tr['stop'])
-                if tr['direction'] == 'ЛОНГ':
-                    step_r = (tr['stop'] - notified_stop) / tr['risk']
-                    locked_r = (tr['stop'] - tr['entry']) / tr['risk']
-                    best_r = (tr['best'] - tr['entry']) / tr['risk']
-                else:
-                    step_r = (notified_stop - tr['stop']) / tr['risk']
-                    locked_r = (tr['entry'] - tr['stop']) / tr['risk']
-                    best_r = (tr['entry'] - tr['best']) / tr['risk']
+                # Если сделка активна — проверяем сдвиг трейлинга для уведомления
+                if tr.get('active', False):
+                    notified_stop = tr.get('notified_stop', tr['stop'])
+                    if tr['direction'] == 'ЛОНГ':
+                        step_r = (tr['stop'] - notified_stop) / tr['risk']
+                        locked_r = (tr['stop'] - tr['entry']) / tr['risk']
+                        best_r = (tr['best'] - tr['entry']) / tr['risk']
+                    else:
+                        step_r = (notified_stop - tr['stop']) / tr['risk']
+                        locked_r = (tr['entry'] - tr['stop']) / tr['risk']
+                        best_r = (tr['entry'] - tr['best']) / tr['risk']
 
-                crossed_be = (not tr.get('be_notified', False)) and (locked_r >= 0.0)
-                if step_r >= TRAIL_NOTIFY_STEP_R or crossed_be:
-                    tr['notified_stop'] = tr['stop']
-                    if locked_r >= 0.0:
-                        tr['be_notified'] = True
-                    be_tag = " (в безубытке!)" if crossed_be else ""
-                    lock_emoji = "🔒" if locked_r >= 0 else "🛡️"
-                    msg_trail = f"""🔄 <b>ТРЕЙЛИНГ-СТОП ПОДТЯНУТ{be_tag}</b>
+                    crossed_be = (not tr.get('be_notified', False)) and (locked_r >= 0.0)
+                    if step_r >= TRAIL_NOTIFY_STEP_R or crossed_be:
+                        tr['notified_stop'] = tr['stop']
+                        if locked_r >= 0.0:
+                            tr['be_notified'] = True
+                        be_tag = " (в безубытке!)" if crossed_be else ""
+                        lock_emoji = "🔒" if locked_r >= 0 else "🛡️"
+                        msg_trail = f"""🔄 <b>ТРЕЙЛИНГ-СТОП ПОДТЯНУТ{be_tag}</b>
 
 💰 <b>{tr['ticker']}</b> | {tr['direction']}
-📍 Вход: {fmt_price(tr['entry'])}
+📍 Вход (лимитник): {fmt_price(tr['entry'])}
 {lock_emoji} <b>Новый стоп:</b> {fmt_price(tr['stop'])} ({locked_r:+.2f}R)
 📈 Макс. в сделке: {fmt_price(tr['best'])} ({best_r:+.2f}R)
 ⏱️ В сделке: {tr['bars_held']} ч"""
-                    send_telegram(msg_trail)
-                    print(f"🔄 Trail {tr['ticker']} {tr['direction']} → стоп {fmt_price(tr['stop'])} ({locked_r:+.2f}R)")
+                        send_telegram(msg_trail)
+                        print(f"🔄 Trail {tr['ticker']} {tr['direction']} → {fmt_price(tr['stop'])} ({locked_r:+.2f}R)")
 
                 still_open.append(tr)
                 continue
 
             status, r, reason = outcome
             s = state['stats']
-            s['n'] += 1
-            s['total_r'] = round(s['total_r'] + r, 2)
-            if status == 'TIMEOUT':
-                s['timeout'] += 1
-                if r > 0:
-                    s['win'] += 1
-                elif r == 0:
-                    s['be'] += 1
-                else:
-                    s['loss'] += 1
-            else:
-                key = 'win' if status == 'WIN' else 'be' if status == 'BE' else 'loss'
-                s[key] += 1
 
-            update_ticker_stats(state, tr['ticker'], status if r > 0 else ('BE' if r == 0 else 'LOSS'), r)
-            emoji = '🏆' if r > 0 else ('➖' if r == 0 else '❌')
-            title_st = f"{status} {r:+.2f}R"
-            bars_open = tr.get('bars_held', 0)
-
-            msg = f"""{emoji} <b>СДЕЛКА ЗАКРЫТА: {title_st}</b>
+            if status == 'MISS':
+                s['miss'] = s.get('miss', 0) + 1
+                msg = f"""⏸️ <b>ПРОМАХ: лимитник не исполнился</b>
 
 💰 {tr['ticker']} | {tr['direction']}
-📍 Вход: {fmt_price(tr['entry'])}
+📍 Ордер на откат: {fmt_price(tr['entry'])}
+🏁 Причина: {reason}
+💵 Убытка нет
+
+{stats_line(state)}"""
+            else:
+                s['n'] += 1
+                s['total_r'] = round(s['total_r'] + r, 2)
+                if status == 'TIMEOUT':
+                    s['timeout'] += 1
+                    if r > 0: s['win'] += 1
+                    elif r == 0: s['be'] += 1
+                    else: s['loss'] += 1
+                else:
+                    key = 'win' if status == 'WIN' else 'be' if status == 'BE' else 'loss'
+                    s[key] += 1
+
+                update_ticker_stats(state, tr['ticker'], status if r > 0 else ('BE' if r == 0 else 'LOSS'), r)
+                emoji = '🏆' if r > 0 else ('➖' if r == 0 else '❌')
+                title_st = f"{status} {r:+.2f}R"
+                bars_open = tr.get('bars_held', 0)
+
+                msg = f"""{emoji} <b>СДЕЛКА ЗАКРЫТА: {title_st}</b>
+
+💰 {tr['ticker']} | {tr['direction']}
+📍 Вход (лимитник): {fmt_price(tr['entry'])}
+🏁 Причина: {reason}
 ⏱️ В сделке: {bars_open} свечей ({bars_open}.0 ч)
 
 {stats_line(state)}"""
+
             send_telegram(msg)
-            print(f"🏁 {tr['ticker']} {tr['direction']} → {title_st} ({reason})")
+            print(f"🏁 {tr['ticker']} {tr['direction']} → {status} {r:+.2f}R ({reason})")
 
         except Exception as e:
             print(f"⚠️ Ошибка проверки {tr['ticker']}: {e}")
@@ -320,17 +361,17 @@ def update_open_trades(state, exchange, markets):
 # ---------- ГЛАВНЫЙ ЦИКЛ ----------
 def scan_market():
     now_utc = datetime.now(timezone.utc)
-    print(f"🔍 [CRYPTO H1 Squeeze] Сканирование: {now_utc.isoformat()}")
+    print(f"🔍 [CRYPTO H1 Squeeze Вариант Б] Сканирование: {now_utc.isoformat()}")
     state = load_state()
     exchange = ccxt.okx({'enableRateLimit': True})
     markets = exchange.load_markets()
 
-    # 1) Проверяем открытые сделки и подтягиваем трейлинг-стопы
+    # 1) Проверяем открытые сделки (лимитники и трейлинг)
     if state['trades']:
-        print(f"📂 Открытых сделок: {len(state['trades'])}")
+        print(f"📂 Открытых ордеров/сделок: {len(state['trades'])}")
         update_open_trades(state, exchange, markets)
 
-    # 2) Ищем новые сигналы только 1 раз после закрытия нового часа и строго в 08:00–00:00 МСК
+    # 2) Проверяем, закрылся ли новый час
     last_closed_h1_open = current_bar_open_ms(H1_MS) - H1_MS
     last_closed_hour_utc = datetime.fromtimestamp(last_closed_h1_open / 1000, tz=timezone.utc).hour
 
@@ -339,9 +380,9 @@ def scan_market():
         save_state(state)
         return
 
-    # Свеча с открытием 04:00..20:00 UTC закрывается в 08:00..00:00 МСК
+    # Окно 08:00–00:00 МСК (час открытия 04:00..20:00 UTC)
     if not (4 <= last_closed_hour_utc <= 20):
-        print(f"⏸️ Ночное время (час открытия {last_closed_hour_utc:02d}:00 UTC), новые входы не ищем")
+        print(f"⏸️ Ночной период (час открытия {last_closed_hour_utc:02d}:00 UTC), новые входы не ищем")
         state['last_scan_h1_ts'] = last_closed_h1_open
         save_state(state)
         return
@@ -354,54 +395,59 @@ def scan_market():
         try:
             ohlcv_symbol = resolve_okx_symbol(ticker, markets)
             if not ohlcv_symbol:
-                print(f"⚠️ {ticker} отсутствует на OKX — пропуск")
                 continue
 
             df = fetch_h1_with_indicators(exchange, ohlcv_symbol)
             if df is None or len(df) < SQUEEZE_BARS + 3:
                 continue
 
-            # Проверяем, что последняя свеча действительно соответствует только что закрытому часу
             if int(df['ts'].iloc[-1]) != last_closed_h1_open:
                 continue
 
             h4_info = fetch_h4_trend(exchange, ohlcv_symbol)
             if h4_info is None:
                 continue
-            h4_trend, h4_e20, h4_e50 = h4_info
+            h4_trend, _, _ = h4_info
 
-            # Сжатие на предыдущих SQUEEZE_BARS свечах: BB_W < KC_W
+            # Проверка сжатия на 2 предыдущих свечах
             sq_slice = df.iloc[-(SQUEEZE_BARS + 1):-1]
-            in_squeeze = bool((sq_slice['BB_W'] < sq_slice['KC_W']).all())
-            if not in_squeeze:
+            if not bool((sq_slice['BB_W'] < sq_slice['KC_W']).all()):
                 continue
 
             last = df.iloc[-1]
             c, atr = float(last['C']), float(last['ATR'])
             bb_up, bb_dn = float(last['BB_UP']), float(last['BB_DN'])
-            risk = STOP_ATR * atr
 
-            if risk <= 0 or (risk / c) < MIN_RISK_PCT:
-                continue
-
+            # Расчёт цены входа (микро-откат 0.2 ATR) и стопа
             if c > bb_up and h4_trend == 'UP':
-                new_signals.append({
-                    'ticker': ticker, 'ohlcv_symbol': ohlcv_symbol,
-                    'direction': 'ЛОНГ', 'entry': c, 'stop': c - risk,
-                    'risk': risk, 'atr': atr, 'ts': int(last['ts']),
-                })
+                entry = c - PULLBACK_ATR * atr
+                stop = c - STOP_ATR * atr
+                risk = entry - stop
+                if risk > 0 and (risk / entry) >= MIN_RISK_PCT:
+                    new_signals.append({
+                        'ticker': ticker, 'ohlcv_symbol': ohlcv_symbol,
+                        'direction': 'ЛОНГ', 'entry': entry, 'stop': stop,
+                        'risk': risk, 'atr': atr, 'close_price': c,
+                        'ts': int(last['ts']),
+                    })
+
             elif c < bb_dn and h4_trend == 'DOWN':
-                new_signals.append({
-                    'ticker': ticker, 'ohlcv_symbol': ohlcv_symbol,
-                    'direction': 'ШОРТ', 'entry': c, 'stop': c + risk,
-                    'risk': risk, 'atr': atr, 'ts': int(last['ts']),
-                })
+                entry = c + PULLBACK_ATR * atr
+                stop = c + STOP_ATR * atr
+                risk = stop - entry
+                if risk > 0 and (risk / entry) >= MIN_RISK_PCT:
+                    new_signals.append({
+                        'ticker': ticker, 'ohlcv_symbol': ohlcv_symbol,
+                        'direction': 'ШОРТ', 'entry': entry, 'stop': stop,
+                        'risk': risk, 'atr': atr, 'close_price': c,
+                        'ts': int(last['ts']),
+                    })
         except Exception as e:
             print(f"❌ Ошибка {ticker}: {e}")
 
     for sig in new_signals:
         if (sig['ticker'], sig['direction']) in open_keys:
-            print(f"⏭️ Пропуск: по {sig['ticker']} уже есть открытая сделка")
+            print(f"⏭️ Пропуск: по {sig['ticker']} уже есть ордер/сделка")
             continue
 
         market_label = "OKX Swap" if sig['ohlcv_symbol'].endswith(':USDT') else "OKX"
@@ -411,12 +457,14 @@ def scan_market():
 💰 <b>{sig['ticker']}</b>
 📊 Направление: <b>{sig['direction']}</b> (по тренду H4)
 
-📍 <b>Вход (по рынку):</b> {fmt_price(sig['entry'])}
-🛑 <b>Стоп ({STOP_ATR} ATR):</b> {fmt_price(sig['stop'])}
+📍 <b>Вход (лимитник на откат):</b> {fmt_price(sig['entry'])}
+💹 Закрытие часа: {fmt_price(sig['close_price'])}
+🛑 <b>Начальный стоп:</b> {fmt_price(sig['stop'])}
 🔄 <b>Трейлинг:</b> {TRAIL_ATR} ATR (бот пришлёт сдвиги)
+⏳ Лимитка активна: до 2 часов
 ⏰ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}
 
-<i>Данные: {market_label} | H1 | Выход по трейлинг-стопу без фиксированного TP.</i>"""
+<i>Данные: {market_label} | H1 Вариант Б. Ордер активируется при откате до лимитника.</i>"""
         send_telegram(msg)
         state['trades'].append({
             'ticker': sig['ticker'],
@@ -428,6 +476,8 @@ def scan_market():
             'be_notified': False,
             'best': sig['entry'],
             'risk': sig['risk'],
+            'active': False,
+            'wait_bars': 0,
             'open_ts': sig['ts'],
             'last_ts': sig['ts'],
             'bars_held': 0,
@@ -439,7 +489,7 @@ def scan_market():
 
     state['last_scan_h1_ts'] = last_closed_h1_open
     save_state(state)
-    print(f"💾 {STATE_FILE}: открытых {len(state['trades'])}, закрыто {state['stats']['n']}, суммарно {state['stats']['total_r']:+.2f}R")
+    print(f"💾 {STATE_FILE}: в работе {len(state['trades'])}, закрыто {state['stats']['n']}, суммарно {state['stats']['total_r']:+.2f}R")
 
 
 if __name__ == '__main__':
