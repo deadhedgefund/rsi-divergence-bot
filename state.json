@@ -12,7 +12,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796283000000,
-   "last_ts": 1796286600000,
+   "last_ts": 1796287500000,
    "current_price": 0.1401
   },
   {
@@ -27,7 +27,7 @@
    "be": false,
    "active": true,
    "open_ts": 1796283000000,
-   "last_ts": 1796286600000,
+   "last_ts": 1796287500000,
    "current_price": 3.107
   },
   {
@@ -40,9 +40,9 @@
    "tp3": 3.4449000000000003e-06,
    "risk": 5.410000000000004e-08,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796286600000,
-   "last_ts": 1796286600000,
+   "last_ts": 1796287500000,
    "current_price": 3.296e-06
   },
   {
@@ -55,10 +55,25 @@
    "tp3": 0.244,
    "risk": 0.003799999999999998,
    "be": false,
-   "active": false,
+   "active": true,
    "open_ts": 1796286600000,
-   "last_ts": 1796286600000,
+   "last_ts": 1796287500000,
    "current_price": 0.2341
+  },
+  {
+   "ticker": "ZEC/USDT",
+   "ohlcv_symbol": "ZEC/USDT",
+   "direction": "ЛОНГ",
+   "entry": 721.49,
+   "stop": 703.95,
+   "be_price": 747.8,
+   "tp3": 774.1099999999999,
+   "risk": 17.539999999999964,
+   "be": false,
+   "active": false,
+   "open_ts": 1796287500000,
+   "last_ts": 1796287500000,
+   "current_price": 720.36
   }
  ],
  "stats": {
