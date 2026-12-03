@@ -282,29 +282,20 @@ def update_open_trades(state, exchange, markets):
                     notified_stop = tr.get('notified_stop', tr['stop'])
                     if tr['direction'] == 'ЛОНГ':
                         step_r = (tr['stop'] - notified_stop) / tr['risk']
-                        locked_r = (tr['stop'] - tr['entry']) / tr['risk']
-                        best_r = (tr['best'] - tr['entry']) / tr['risk']
                     else:
                         step_r = (notified_stop - tr['stop']) / tr['risk']
-                        locked_r = (tr['entry'] - tr['stop']) / tr['risk']
-                        best_r = (tr['entry'] - tr['best']) / tr['risk']
 
-                    crossed_be = (not tr.get('be_notified', False)) and (locked_r >= 0.0)
-                    if step_r >= TRAIL_NOTIFY_STEP_R or crossed_be:
+                    if step_r >= TRAIL_NOTIFY_STEP_R:
                         tr['notified_stop'] = tr['stop']
-                        if locked_r >= 0.0:
-                            tr['be_notified'] = True
-                        be_tag = " (в безубытке!)" if crossed_be else ""
-                        lock_emoji = "🔒" if locked_r >= 0 else "🛡️"
-                        msg_trail = f"""🔄 <b>ТРЕЙЛИНГ-СТОП ПОДТЯНУТ{be_tag}</b>
+                        msg_trail = f"""🔄 <b>ТРЕЙЛИНГ-СТОП ПОДТЯНУТ</b>
 
 💰 <b>{tr['ticker']}</b> | {tr['direction']}
 📍 Вход (лимитник): {fmt_price(tr['entry'])}
-{lock_emoji} <b>Новый стоп:</b> {fmt_price(tr['stop'])} ({locked_r:+.2f}R)
-📈 Макс. в сделке: {fmt_price(tr['best'])} ({best_r:+.2f}R)
+🛡️ <b>Передвинуть стоп на:</b> {fmt_price(tr['stop'])}
+📈 Макс. в сделке: {fmt_price(tr['best'])}
 ⏱️ В сделке: {tr['bars_held']} ч"""
                         send_telegram(msg_trail)
-                        print(f"🔄 Trail {tr['ticker']} {tr['direction']} → {fmt_price(tr['stop'])} ({locked_r:+.2f}R)")
+                        print(f"🔄 Trail {tr['ticker']} {tr['direction']} → стоп {fmt_price(tr['stop'])}")
 
                 still_open.append(tr)
                 continue
@@ -473,7 +464,6 @@ def scan_market():
             'entry': sig['entry'],
             'stop': sig['stop'],
             'notified_stop': sig['stop'],
-            'be_notified': False,
             'best': sig['entry'],
             'risk': sig['risk'],
             'active': False,
