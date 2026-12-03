@@ -7,13 +7,13 @@
    "entry": 3.406542857142857,
    "stop": 3.2475714285714288,
    "notified_stop": 3.2475714285714288,
-   "best": 3.529,
+   "best": 3.538,
    "risk": 0.15897142857142832,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796306400000,
-   "last_ts": 1796310000000,
-   "bars_held": 1
+   "last_ts": 1796313600000,
+   "bars_held": 2
   }
  ],
  "stats": {
@@ -25,5 +25,5 @@
   "miss": 0,
   "total_r": 0.0
  },
- "last_scan_h1_ts": 1796310000000
+ "last_scan_h1_ts": 1796313600000
 }
