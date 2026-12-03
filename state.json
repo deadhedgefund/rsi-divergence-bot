@@ -1,28 +1,12 @@
 {
- "trades": [
-  {
-   "ticker": "LINK/USDT",
-   "ohlcv_symbol": "LINK/USDT",
-   "direction": "ШОРТ",
-   "entry": 8.935,
-   "stop": 9.042,
-   "be_price": 8.774500000000002,
-   "tp3": 8.614000000000003,
-   "risk": 0.10699999999999932,
-   "be": true,
-   "active": true,
-   "open_ts": 1796202900000,
-   "last_ts": 1796276700000,
-   "current_price": 8.95
-  }
- ],
+ "trades": [],
  "stats": {
-  "n": 24,
-  "win": 11,
+  "n": 25,
+  "win": 12,
   "be": 2,
   "loss": 11,
   "timeout": 0,
   "miss": 1,
-  "total_r": 22.0
+  "total_r": 25.0
  }
 }
