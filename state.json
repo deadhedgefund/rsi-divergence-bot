@@ -5,15 +5,15 @@
    "ohlcv_symbol": "NEAR/USDT",
    "direction": "ЛОНГ",
    "entry": 3.406542857142857,
-   "stop": 3.2475714285714288,
+   "stop": 3.2950714285714287,
    "notified_stop": 3.2475714285714288,
-   "best": 3.538,
+   "best": 3.559,
    "risk": 0.15897142857142832,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796306400000,
-   "last_ts": 1796328000000,
-   "bars_held": 6
+   "last_ts": 1796356800000,
+   "bars_held": 14
   }
  ],
  "stats": {
@@ -25,5 +25,5 @@
   "miss": 0,
   "total_r": 0.0
  },
- "last_scan_h1_ts": 1796328000000
+ "last_scan_h1_ts": 1796356800000
 }
