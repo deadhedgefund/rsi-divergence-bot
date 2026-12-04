@@ -7,13 +7,28 @@
    "entry": 8.340242857142856,
    "stop": 8.504321428571428,
    "notified_stop": 8.504321428571428,
-   "best": 8.293,
+   "best": 8.264,
    "risk": 0.16407857142857196,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796396400000,
-   "last_ts": 1796400000000,
-   "bars_held": 1
+   "last_ts": 1796403600000,
+   "bars_held": 2
+  },
+  {
+   "ticker": "ADA/USDT",
+   "ohlcv_symbol": "ADA/USDT",
+   "direction": "ШОРТ",
+   "entry": 0.13589142857142855,
+   "stop": 0.13908571428571428,
+   "notified_stop": 0.13908571428571428,
+   "best": 0.13589142857142855,
+   "risk": 0.003194285714285733,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796403600000,
+   "last_ts": 1796403600000,
+   "bars_held": 0
   }
  ],
  "stats": {
@@ -25,7 +40,7 @@
   "miss": 0,
   "total_r": -0.7
  },
- "last_scan_h1_ts": 1796400000000,
+ "last_scan_h1_ts": 1796403600000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
