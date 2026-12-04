@@ -12,8 +12,8 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796396400000,
-   "last_ts": 1796407200000,
-   "bars_held": 3
+   "last_ts": 1796410800000,
+   "bars_held": 4
   },
   {
    "ticker": "ADA/USDT",
@@ -27,8 +27,8 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796403600000,
-   "last_ts": 1796407200000,
-   "bars_held": 1
+   "last_ts": 1796410800000,
+   "bars_held": 2
   }
  ],
  "stats": {
@@ -40,7 +40,7 @@
   "miss": 0,
   "total_r": -0.7
  },
- "last_scan_h1_ts": 1796407200000,
+ "last_scan_h1_ts": 1796410800000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
