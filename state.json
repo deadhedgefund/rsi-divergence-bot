@@ -1,61 +1,15 @@
 {
- "trades": [
-  {
-   "ticker": "LINK/USDT",
-   "ohlcv_symbol": "LINK/USDT",
-   "direction": "ШОРТ",
-   "entry": 8.340242857142856,
-   "stop": 8.344214285714287,
-   "notified_stop": 8.344214285714287,
-   "best": 8.001,
-   "risk": 0.16407857142857196,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796396400000,
-   "last_ts": 1796414400000,
-   "bars_held": 5
-  },
-  {
-   "ticker": "ADA/USDT",
-   "ohlcv_symbol": "ADA/USDT",
-   "direction": "ШОРТ",
-   "entry": 0.13589142857142855,
-   "stop": 0.13825357142857145,
-   "notified_stop": 0.13908571428571428,
-   "best": 0.1317,
-   "risk": 0.003194285714285733,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796403600000,
-   "last_ts": 1796414400000,
-   "bars_held": 3
-  },
-  {
-   "ticker": "ZEC/USDT",
-   "ohlcv_symbol": "ZEC/USDT",
-   "direction": "ЛОНГ",
-   "entry": 965.4588571428571,
-   "stop": 919.8214285714286,
-   "notified_stop": 919.8214285714286,
-   "best": 965.4588571428571,
-   "risk": 45.637428571428586,
-   "active": false,
-   "wait_bars": 0,
-   "open_ts": 1796414400000,
-   "last_ts": 1796414400000,
-   "bars_held": 0
-  }
- ],
+ "trades": [],
  "stats": {
-  "n": 1,
-  "win": 0,
+  "n": 4,
+  "win": 2,
   "be": 0,
-  "loss": 1,
+  "loss": 2,
   "timeout": 0,
   "miss": 0,
-  "total_r": -0.7
+  "total_r": 7.86
  },
- "last_scan_h1_ts": 1796414400000,
+ "last_scan_h1_ts": 1796443200000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
@@ -64,6 +18,30 @@
    "be": 0,
    "loss": 1,
    "total_r": -0.7
+  },
+  "LINK/USDT": {
+   "n": 1,
+   "pos": 1,
+   "win": 1,
+   "be": 0,
+   "loss": 0,
+   "total_r": 5.0
+  },
+  "ADA/USDT": {
+   "n": 1,
+   "pos": 1,
+   "win": 1,
+   "be": 0,
+   "loss": 0,
+   "total_r": 4.56
+  },
+  "ZEC/USDT": {
+   "n": 1,
+   "pos": 0,
+   "win": 0,
+   "be": 0,
+   "loss": 1,
+   "total_r": -1.0
   }
  }
 }
