@@ -1,5 +1,21 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "ZEC/USDT",
+   "ohlcv_symbol": "ZEC/USDT",
+   "direction": "ЛОНГ",
+   "entry": 845.9637142857142,
+   "stop": 814.5928571428572,
+   "notified_stop": 814.5928571428572,
+   "best": 845.9637142857142,
+   "risk": 31.370857142857062,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796572800000,
+   "last_ts": 1796572800000,
+   "bars_held": 0
+  }
+ ],
  "stats": {
   "n": 4,
   "win": 2,
@@ -9,7 +25,7 @@
   "miss": 0,
   "total_r": 7.86
  },
- "last_scan_h1_ts": 1796569200000,
+ "last_scan_h1_ts": 1796572800000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
