@@ -7,13 +7,13 @@
    "entry": 845.9637142857142,
    "stop": 814.5928571428572,
    "notified_stop": 814.5928571428572,
-   "best": 845.9637142857142,
+   "best": 852.6,
    "risk": 31.370857142857062,
-   "active": false,
-   "wait_bars": 0,
+   "active": true,
+   "wait_bars": 1,
    "open_ts": 1796572800000,
-   "last_ts": 1796572800000,
-   "bars_held": 0
+   "last_ts": 1796576400000,
+   "bars_held": 1
   }
  ],
  "stats": {
@@ -25,7 +25,7 @@
   "miss": 0,
   "total_r": 7.86
  },
- "last_scan_h1_ts": 1796572800000,
+ "last_scan_h1_ts": 1796576400000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
