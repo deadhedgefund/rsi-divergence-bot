@@ -1,46 +1,15 @@
 {
- "trades": [
-  {
-   "ticker": "HYPE/USDT",
-   "ohlcv_symbol": "HYPE/USDT",
-   "direction": "ШОРТ",
-   "entry": 59.618271428571425,
-   "stop": 61.09553571428571,
-   "notified_stop": 61.09553571428571,
-   "best": 59.618271428571425,
-   "risk": 1.4772642857142841,
-   "active": false,
-   "wait_bars": 1,
-   "open_ts": 1796644800000,
-   "last_ts": 1796648400000,
-   "bars_held": 0
-  },
-  {
-   "ticker": "UNI/USDT",
-   "ohlcv_symbol": "UNI/USDT",
-   "direction": "ШОРТ",
-   "entry": 3.942342857142857,
-   "stop": 4.016071428571428,
-   "notified_stop": 4.016071428571428,
-   "best": 3.942342857142857,
-   "risk": 0.07372857142857114,
-   "active": false,
-   "wait_bars": 1,
-   "open_ts": 1796644800000,
-   "last_ts": 1796648400000,
-   "bars_held": 0
-  }
- ],
+ "trades": [],
  "stats": {
   "n": 5,
   "win": 2,
   "be": 0,
   "loss": 3,
   "timeout": 0,
-  "miss": 0,
+  "miss": 2,
   "total_r": 6.86
  },
- "last_scan_h1_ts": 1796648400000,
+ "last_scan_h1_ts": 1796652000000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
