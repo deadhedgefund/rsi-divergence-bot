@@ -1,46 +1,31 @@
 {
  "trades": [
   {
-   "ticker": "SOL/USDT",
-   "ohlcv_symbol": "SOL/USDT",
-   "direction": "ШОРТ",
-   "entry": 60.157000000000004,
-   "stop": 60.129285714285714,
-   "notified_stop": 60.129285714285714,
-   "best": 58.69,
-   "risk": 1.2804999999999964,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796659200000,
-   "last_ts": 1796716800000,
-   "bars_held": 16
-  },
-  {
    "ticker": "PEPE/USDT",
    "ohlcv_symbol": "PEPE/USDT",
    "direction": "ЛОНГ",
    "entry": 3.705254285714286e-06,
    "stop": 3.645157142857143e-06,
    "notified_stop": 3.645157142857143e-06,
-   "best": 3.705254285714286e-06,
+   "best": 3.7454e-06,
    "risk": 6.009714285714279e-08,
-   "active": false,
-   "wait_bars": 0,
+   "active": true,
+   "wait_bars": 1,
    "open_ts": 1796716800000,
-   "last_ts": 1796716800000,
-   "bars_held": 0
+   "last_ts": 1796720400000,
+   "bars_held": 1
   }
  ],
  "stats": {
-  "n": 5,
-  "win": 2,
+  "n": 6,
+  "win": 3,
   "be": 0,
   "loss": 3,
   "timeout": 0,
   "miss": 2,
-  "total_r": 6.86
+  "total_r": 6.88
  },
- "last_scan_h1_ts": 1796716800000,
+ "last_scan_h1_ts": 1796720400000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
@@ -73,6 +58,14 @@
    "be": 0,
    "loss": 2,
    "total_r": -2.0
+  },
+  "SOL/USDT": {
+   "n": 1,
+   "pos": 1,
+   "win": 1,
+   "be": 0,
+   "loss": 0,
+   "total_r": 0.02
   }
  }
 }
