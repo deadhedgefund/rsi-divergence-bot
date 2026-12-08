@@ -12,8 +12,8 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796716800000,
-   "last_ts": 1796742000000,
-   "bars_held": 7
+   "last_ts": 1796745600000,
+   "bars_held": 8
   },
   {
    "ticker": "BTC/USDT",
@@ -22,13 +22,13 @@
    "entry": 46798.724285714285,
    "stop": 47469.03214285714,
    "notified_stop": 47469.03214285714,
-   "best": 46371.8,
+   "best": 46201.3,
    "risk": 670.3078571428559,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796738400000,
-   "last_ts": 1796742000000,
-   "bars_held": 1
+   "last_ts": 1796745600000,
+   "bars_held": 2
   },
   {
    "ticker": "ETH/USDT",
@@ -37,13 +37,13 @@
    "entry": 1419.9772857142857,
    "stop": 1440.4346428571428,
    "notified_stop": 1440.4346428571428,
-   "best": 1410.57,
+   "best": 1406.51,
    "risk": 20.457357142857063,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796738400000,
-   "last_ts": 1796742000000,
-   "bars_held": 1
+   "last_ts": 1796745600000,
+   "bars_held": 2
   },
   {
    "ticker": "LINK/USDT",
@@ -52,13 +52,13 @@
    "entry": 7.3483,
    "stop": 7.441249999999999,
    "notified_stop": 7.441249999999999,
-   "best": 7.291,
+   "best": 7.279,
    "risk": 0.0929499999999992,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796738400000,
-   "last_ts": 1796742000000,
-   "bars_held": 1
+   "last_ts": 1796745600000,
+   "bars_held": 2
   }
  ],
  "stats": {
@@ -70,7 +70,7 @@
   "miss": 2,
   "total_r": 6.88
  },
- "last_scan_h1_ts": 1796742000000,
+ "last_scan_h1_ts": 1796745600000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
