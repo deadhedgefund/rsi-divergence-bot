@@ -7,70 +7,25 @@
    "entry": 3.705254285714286e-06,
    "stop": 3.645157142857143e-06,
    "notified_stop": 3.645157142857143e-06,
-   "best": 3.7582e-06,
+   "best": 3.7913e-06,
    "risk": 6.009714285714279e-08,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796716800000,
-   "last_ts": 1796749200000,
-   "bars_held": 9
-  },
-  {
-   "ticker": "BTC/USDT",
-   "ohlcv_symbol": "BTC/USDT",
-   "direction": "ШОРТ",
-   "entry": 46798.724285714285,
-   "stop": 47469.03214285714,
-   "notified_stop": 47469.03214285714,
-   "best": 46201.3,
-   "risk": 670.3078571428559,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796738400000,
-   "last_ts": 1796749200000,
-   "bars_held": 3
-  },
-  {
-   "ticker": "ETH/USDT",
-   "ohlcv_symbol": "ETH/USDT",
-   "direction": "ШОРТ",
-   "entry": 1419.9772857142857,
-   "stop": 1440.4346428571428,
-   "notified_stop": 1440.4346428571428,
-   "best": 1406.51,
-   "risk": 20.457357142857063,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796738400000,
-   "last_ts": 1796749200000,
-   "bars_held": 3
-  },
-  {
-   "ticker": "LINK/USDT",
-   "ohlcv_symbol": "LINK/USDT",
-   "direction": "ШОРТ",
-   "entry": 7.3483,
-   "stop": 7.441249999999999,
-   "notified_stop": 7.441249999999999,
-   "best": 7.265,
-   "risk": 0.0929499999999992,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796738400000,
-   "last_ts": 1796749200000,
-   "bars_held": 3
+   "last_ts": 1796752800000,
+   "bars_held": 10
   }
  ],
  "stats": {
-  "n": 6,
+  "n": 9,
   "win": 3,
   "be": 0,
-  "loss": 3,
+  "loss": 6,
   "timeout": 0,
   "miss": 2,
-  "total_r": 6.88
+  "total_r": 3.88
  },
- "last_scan_h1_ts": 1796749200000,
+ "last_scan_h1_ts": 1796752800000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
@@ -81,12 +36,12 @@
    "total_r": -0.7
   },
   "LINK/USDT": {
-   "n": 1,
+   "n": 2,
    "pos": 1,
    "win": 1,
    "be": 0,
-   "loss": 0,
-   "total_r": 5.0
+   "loss": 1,
+   "total_r": 4.0
   },
   "ADA/USDT": {
    "n": 1,
@@ -111,6 +66,22 @@
    "be": 0,
    "loss": 0,
    "total_r": 0.02
+  },
+  "BTC/USDT": {
+   "n": 1,
+   "pos": 0,
+   "win": 0,
+   "be": 0,
+   "loss": 1,
+   "total_r": -1.0
+  },
+  "ETH/USDT": {
+   "n": 1,
+   "pos": 0,
+   "win": 0,
+   "be": 0,
+   "loss": 1,
+   "total_r": -1.0
   }
  }
 }
