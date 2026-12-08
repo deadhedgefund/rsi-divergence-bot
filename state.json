@@ -12,8 +12,8 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796659200000,
-   "last_ts": 1796709600000,
-   "bars_held": 14
+   "last_ts": 1796713200000,
+   "bars_held": 15
   }
  ],
  "stats": {
@@ -25,7 +25,7 @@
   "miss": 2,
   "total_r": 6.86
  },
- "last_scan_h1_ts": 1796709600000,
+ "last_scan_h1_ts": 1796713200000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
