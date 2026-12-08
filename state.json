@@ -5,15 +5,15 @@
    "ohlcv_symbol": "SOL/USDT",
    "direction": "ШОРТ",
    "entry": 60.157000000000004,
-   "stop": 61.4375,
-   "notified_stop": 61.4375,
-   "best": 59.24,
+   "stop": 60.59535714285714,
+   "notified_stop": 60.59535714285714,
+   "best": 58.69,
    "risk": 1.2804999999999964,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796659200000,
-   "last_ts": 1796673600000,
-   "bars_held": 4
+   "last_ts": 1796702400000,
+   "bars_held": 12
   }
  ],
  "stats": {
@@ -25,7 +25,7 @@
   "miss": 2,
   "total_r": 6.86
  },
- "last_scan_h1_ts": 1796673600000,
+ "last_scan_h1_ts": 1796702400000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
