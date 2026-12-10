@@ -1,31 +1,61 @@
 {
  "trades": [
   {
-   "ticker": "PEPE/USDT",
-   "ohlcv_symbol": "PEPE/USDT",
-   "direction": "ЛОНГ",
-   "entry": 3.681532857142857e-06,
-   "stop": 3.6173964285714284e-06,
-   "notified_stop": 3.6173964285714284e-06,
-   "best": 3.7e-06,
-   "risk": 6.41364285714287e-08,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796907600000,
-   "last_ts": 1796911200000,
-   "bars_held": 1
+   "ticker": "ADA/USDT",
+   "ohlcv_symbol": "ADA/USDT",
+   "direction": "ШОРТ",
+   "entry": 0.12796714285714286,
+   "stop": 0.12970357142857145,
+   "notified_stop": 0.12970357142857145,
+   "best": 0.12796714285714286,
+   "risk": 0.0017364285714285832,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796914800000,
+   "last_ts": 1796914800000,
+   "bars_held": 0
+  },
+  {
+   "ticker": "AVAX/USDT",
+   "ohlcv_symbol": "AVAX/USDT",
+   "direction": "ШОРТ",
+   "entry": 5.643214285714286,
+   "stop": 5.722607142857143,
+   "notified_stop": 5.722607142857143,
+   "best": 5.643214285714286,
+   "risk": 0.0793928571428566,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796914800000,
+   "last_ts": 1796914800000,
+   "bars_held": 0
+  },
+  {
+   "ticker": "NEAR/USDT",
+   "ohlcv_symbol": "NEAR/USDT",
+   "direction": "ШОРТ",
+   "entry": 2.7001714285714282,
+   "stop": 2.759785714285714,
+   "notified_stop": 2.759785714285714,
+   "best": 2.7001714285714282,
+   "risk": 0.05961428571428584,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796914800000,
+   "last_ts": 1796914800000,
+   "bars_held": 0
   }
  ],
  "stats": {
-  "n": 10,
+  "n": 11,
   "win": 3,
   "be": 0,
-  "loss": 7,
+  "loss": 8,
   "timeout": 0,
   "miss": 2,
-  "total_r": 3.08
+  "total_r": 2.08
  },
- "last_scan_h1_ts": 1796911200000,
+ "last_scan_h1_ts": 1796914800000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
@@ -84,12 +114,12 @@
    "total_r": -1.0
   },
   "PEPE/USDT": {
-   "n": 1,
+   "n": 2,
    "pos": 0,
    "win": 0,
    "be": 0,
-   "loss": 1,
-   "total_r": -0.8
+   "loss": 2,
+   "total_r": -1.8
   }
  }
 }
