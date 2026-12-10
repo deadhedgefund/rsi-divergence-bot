@@ -7,28 +7,13 @@
    "entry": 0.12796714285714286,
    "stop": 0.12970357142857145,
    "notified_stop": 0.12970357142857145,
-   "best": 0.1275,
+   "best": 0.1274,
    "risk": 0.0017364285714285832,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796925600000,
-   "bars_held": 3
-  },
-  {
-   "ticker": "AVAX/USDT",
-   "ohlcv_symbol": "AVAX/USDT",
-   "direction": "ШОРТ",
-   "entry": 5.643214285714286,
-   "stop": 5.722607142857143,
-   "notified_stop": 5.722607142857143,
-   "best": 5.625,
-   "risk": 0.0793928571428566,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796914800000,
-   "last_ts": 1796925600000,
-   "bars_held": 3
+   "last_ts": 1796929200000,
+   "bars_held": 4
   },
   {
    "ticker": "NEAR/USDT",
@@ -42,8 +27,8 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796925600000,
-   "bars_held": 3
+   "last_ts": 1796929200000,
+   "bars_held": 4
   },
   {
    "ticker": "HYPE/USDT",
@@ -52,25 +37,25 @@
    "entry": 61.67811428571428,
    "stop": 62.84885714285714,
    "notified_stop": 62.84885714285714,
-   "best": 61.249,
+   "best": 60.661,
    "risk": 1.1707428571428622,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796922000000,
-   "last_ts": 1796925600000,
-   "bars_held": 1
+   "last_ts": 1796929200000,
+   "bars_held": 2
   }
  ],
  "stats": {
-  "n": 11,
+  "n": 12,
   "win": 3,
   "be": 0,
-  "loss": 8,
+  "loss": 9,
   "timeout": 0,
   "miss": 2,
-  "total_r": 2.08
+  "total_r": 1.08
  },
- "last_scan_h1_ts": 1796925600000,
+ "last_scan_h1_ts": 1796929200000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
@@ -135,6 +120,14 @@
    "be": 0,
    "loss": 2,
    "total_r": -1.8
+  },
+  "AVAX/USDT": {
+   "n": 1,
+   "pos": 0,
+   "win": 0,
+   "be": 0,
+   "loss": 1,
+   "total_r": -1.0
   }
  }
 }
