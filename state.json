@@ -7,13 +7,13 @@
    "entry": 0.12796714285714286,
    "stop": 0.12970357142857145,
    "notified_stop": 0.12970357142857145,
-   "best": 0.12796714285714286,
+   "best": 0.1275,
    "risk": 0.0017364285714285832,
-   "active": false,
-   "wait_bars": 0,
+   "active": true,
+   "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796914800000,
-   "bars_held": 0
+   "last_ts": 1796918400000,
+   "bars_held": 1
   },
   {
    "ticker": "AVAX/USDT",
@@ -22,13 +22,13 @@
    "entry": 5.643214285714286,
    "stop": 5.722607142857143,
    "notified_stop": 5.722607142857143,
-   "best": 5.643214285714286,
+   "best": 5.625,
    "risk": 0.0793928571428566,
-   "active": false,
-   "wait_bars": 0,
+   "active": true,
+   "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796914800000,
-   "bars_held": 0
+   "last_ts": 1796918400000,
+   "bars_held": 1
   },
   {
    "ticker": "NEAR/USDT",
@@ -37,13 +37,13 @@
    "entry": 2.7001714285714282,
    "stop": 2.759785714285714,
    "notified_stop": 2.759785714285714,
-   "best": 2.7001714285714282,
+   "best": 2.687,
    "risk": 0.05961428571428584,
-   "active": false,
-   "wait_bars": 0,
+   "active": true,
+   "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796914800000,
-   "bars_held": 0
+   "last_ts": 1796918400000,
+   "bars_held": 1
   }
  ],
  "stats": {
@@ -55,7 +55,7 @@
   "miss": 2,
   "total_r": 2.08
  },
- "last_scan_h1_ts": 1796914800000,
+ "last_scan_h1_ts": 1796918400000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
