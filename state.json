@@ -1,5 +1,21 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "ticker": "PEPE/USDT",
+   "ohlcv_symbol": "PEPE/USDT",
+   "direction": "ЛОНГ",
+   "entry": 3.681532857142857e-06,
+   "stop": 3.6173964285714284e-06,
+   "notified_stop": 3.6173964285714284e-06,
+   "best": 3.681532857142857e-06,
+   "risk": 6.41364285714287e-08,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796907600000,
+   "last_ts": 1796907600000,
+   "bars_held": 0
+  }
+ ],
  "stats": {
   "n": 10,
   "win": 3,
@@ -9,7 +25,7 @@
   "miss": 2,
   "total_r": 3.08
  },
- "last_scan_h1_ts": 1796904000000,
+ "last_scan_h1_ts": 1796907600000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
