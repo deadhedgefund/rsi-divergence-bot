@@ -1,34 +1,19 @@
 {
  "trades": [
   {
-   "ticker": "ADA/USDT",
-   "ohlcv_symbol": "ADA/USDT",
-   "direction": "ШОРТ",
-   "entry": 0.12796714285714286,
-   "stop": 0.1261642857142857,
-   "notified_stop": 0.126325,
-   "best": 0.1232,
-   "risk": 0.0017364285714285832,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796914800000,
-   "last_ts": 1796979600000,
-   "bars_held": 18
-  },
-  {
    "ticker": "NEAR/USDT",
    "ohlcv_symbol": "NEAR/USDT",
    "direction": "ШОРТ",
    "entry": 2.7001714285714282,
-   "stop": 2.635107142857143,
+   "stop": 2.6349285714285715,
    "notified_stop": 2.635107142857143,
    "best": 2.551,
    "risk": 0.05961428571428584,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796979600000,
-   "bars_held": 18
+   "last_ts": 1796983200000,
+   "bars_held": 19
   },
   {
    "ticker": "HYPE/USDT",
@@ -42,35 +27,20 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796922000000,
-   "last_ts": 1796979600000,
-   "bars_held": 16
-  },
-  {
-   "ticker": "ETH/USDT",
-   "ohlcv_symbol": "ETH/USDT",
-   "direction": "ШОРТ",
-   "entry": 1437.087,
-   "stop": 1457.8025,
-   "notified_stop": 1457.8025,
-   "best": 1431.39,
-   "risk": 20.71550000000002,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796972400000,
-   "last_ts": 1796979600000,
-   "bars_held": 2
+   "last_ts": 1796983200000,
+   "bars_held": 17
   }
  ],
  "stats": {
-  "n": 12,
-  "win": 3,
+  "n": 14,
+  "win": 4,
   "be": 0,
-  "loss": 9,
+  "loss": 10,
   "timeout": 0,
   "miss": 2,
-  "total_r": 1.08
+  "total_r": 1.12
  },
- "last_scan_h1_ts": 1796979600000,
+ "last_scan_h1_ts": 1796983200000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
@@ -89,12 +59,12 @@
    "total_r": 4.0
   },
   "ADA/USDT": {
-   "n": 1,
-   "pos": 1,
-   "win": 1,
+   "n": 2,
+   "pos": 2,
+   "win": 2,
    "be": 0,
    "loss": 0,
-   "total_r": 4.56
+   "total_r": 5.6
   },
   "ZEC/USDT": {
    "n": 2,
@@ -121,12 +91,12 @@
    "total_r": -1.0
   },
   "ETH/USDT": {
-   "n": 1,
+   "n": 2,
    "pos": 0,
    "win": 0,
    "be": 0,
-   "loss": 1,
-   "total_r": -1.0
+   "loss": 2,
+   "total_r": -2.0
   },
   "PEPE/USDT": {
    "n": 2,
