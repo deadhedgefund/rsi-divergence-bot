@@ -5,45 +5,45 @@
    "ohlcv_symbol": "ADA/USDT",
    "direction": "ШОРТ",
    "entry": 0.12796714285714286,
-   "stop": 0.12625357142857144,
+   "stop": 0.1261642857142857,
    "notified_stop": 0.126325,
    "best": 0.1232,
    "risk": 0.0017364285714285832,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796965200000,
-   "bars_held": 14
+   "last_ts": 1796968800000,
+   "bars_held": 15
   },
   {
    "ticker": "NEAR/USDT",
    "ohlcv_symbol": "NEAR/USDT",
    "direction": "ШОРТ",
    "entry": 2.7001714285714282,
-   "stop": 2.6694285714285715,
+   "stop": 2.6640357142857143,
    "notified_stop": 2.6694285714285715,
-   "best": 2.583,
+   "best": 2.581,
    "risk": 0.05961428571428584,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796965200000,
-   "bars_held": 14
+   "last_ts": 1796968800000,
+   "bars_held": 15
   },
   {
    "ticker": "HYPE/USDT",
    "ohlcv_symbol": "HYPE/USDT",
    "direction": "ШОРТ",
    "entry": 61.67811428571428,
-   "stop": 60.83796428571428,
-   "notified_stop": 61.177857142857135,
-   "best": 59.056,
+   "stop": 60.569964285714285,
+   "notified_stop": 60.569964285714285,
+   "best": 58.928,
    "risk": 1.1707428571428622,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796922000000,
-   "last_ts": 1796965200000,
-   "bars_held": 12
+   "last_ts": 1796968800000,
+   "bars_held": 13
   }
  ],
  "stats": {
@@ -55,7 +55,7 @@
   "miss": 2,
   "total_r": 1.08
  },
- "last_scan_h1_ts": 1796965200000,
+ "last_scan_h1_ts": 1796968800000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
