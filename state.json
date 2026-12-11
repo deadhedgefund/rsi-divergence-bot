@@ -12,38 +12,53 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796968800000,
-   "bars_held": 15
+   "last_ts": 1796972400000,
+   "bars_held": 16
   },
   {
    "ticker": "NEAR/USDT",
    "ohlcv_symbol": "NEAR/USDT",
    "direction": "ШОРТ",
    "entry": 2.7001714285714282,
-   "stop": 2.6640357142857143,
-   "notified_stop": 2.6694285714285715,
-   "best": 2.581,
+   "stop": 2.635107142857143,
+   "notified_stop": 2.635107142857143,
+   "best": 2.551,
    "risk": 0.05961428571428584,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796914800000,
-   "last_ts": 1796968800000,
-   "bars_held": 15
+   "last_ts": 1796972400000,
+   "bars_held": 16
   },
   {
    "ticker": "HYPE/USDT",
    "ohlcv_symbol": "HYPE/USDT",
    "direction": "ШОРТ",
    "entry": 61.67811428571428,
-   "stop": 60.569964285714285,
-   "notified_stop": 60.569964285714285,
-   "best": 58.928,
+   "stop": 59.96714285714286,
+   "notified_stop": 59.96714285714286,
+   "best": 58.52,
    "risk": 1.1707428571428622,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796922000000,
-   "last_ts": 1796968800000,
-   "bars_held": 13
+   "last_ts": 1796972400000,
+   "bars_held": 14
+  },
+  {
+   "ticker": "ETH/USDT",
+   "ohlcv_symbol": "ETH/USDT",
+   "direction": "ШОРТ",
+   "entry": 1437.087,
+   "stop": 1457.8025,
+   "notified_stop": 1457.8025,
+   "best": 1437.087,
+   "risk": 20.71550000000002,
+   "active": false,
+   "wait_bars": 0,
+   "open_ts": 1796972400000,
+   "last_ts": 1796972400000,
+   "bars_held": 0
   }
  ],
  "stats": {
@@ -55,7 +70,7 @@
   "miss": 2,
   "total_r": 1.08
  },
- "last_scan_h1_ts": 1796968800000,
+ "last_scan_h1_ts": 1796972400000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 1,
