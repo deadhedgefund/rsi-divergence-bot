@@ -1,54 +1,39 @@
 {
  "trades": [
   {
-   "ticker": "NEAR/USDT",
-   "ohlcv_symbol": "NEAR/USDT",
-   "direction": "ШОРТ",
-   "entry": 2.7001714285714282,
-   "stop": 2.632071428571429,
-   "notified_stop": 2.635107142857143,
-   "best": 2.551,
-   "risk": 0.05961428571428584,
-   "active": true,
-   "wait_bars": 1,
-   "open_ts": 1796914800000,
-   "last_ts": 1796986800000,
-   "bars_held": 20
-  },
-  {
    "ticker": "HYPE/USDT",
    "ohlcv_symbol": "HYPE/USDT",
    "direction": "ШОРТ",
    "entry": 61.67811428571428,
-   "stop": 59.93785714285714,
+   "stop": 59.89053571428571,
    "notified_stop": 59.96714285714286,
    "best": 58.5,
    "risk": 1.1707428571428622,
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796922000000,
-   "last_ts": 1796986800000,
-   "bars_held": 18
+   "last_ts": 1796990400000,
+   "bars_held": 19
   }
  ],
  "stats": {
-  "n": 14,
-  "win": 4,
+  "n": 15,
+  "win": 5,
   "be": 0,
   "loss": 10,
   "timeout": 0,
   "miss": 2,
-  "total_r": 1.12
+  "total_r": 2.26
  },
- "last_scan_h1_ts": 1796986800000,
+ "last_scan_h1_ts": 1796990400000,
  "by_ticker": {
   "NEAR/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
+   "n": 2,
+   "pos": 1,
+   "win": 1,
    "be": 0,
    "loss": 1,
-   "total_r": -0.7
+   "total_r": 0.44
   },
   "LINK/USDT": {
    "n": 2,
