@@ -12,50 +12,20 @@
    "active": true,
    "wait_bars": 1,
    "open_ts": 1796922000000,
-   "last_ts": 1796997600000,
-   "bars_held": 21
-  },
-  {
-   "ticker": "BTC/USDT",
-   "ohlcv_symbol": "BTC/USDT",
-   "direction": "ШОРТ",
-   "entry": 45825.92142857143,
-   "stop": 46466.96071428571,
-   "notified_stop": 46466.96071428571,
-   "best": 45825.92142857143,
-   "risk": 641.0392857142797,
-   "active": false,
-   "wait_bars": 0,
-   "open_ts": 1796997600000,
-   "last_ts": 1796997600000,
-   "bars_held": 0
-  },
-  {
-   "ticker": "ETH/USDT",
-   "ohlcv_symbol": "ETH/USDT",
-   "direction": "ШОРТ",
-   "entry": 1418.0991428571429,
-   "stop": 1439.4785714285713,
-   "notified_stop": 1439.4785714285713,
-   "best": 1418.0991428571429,
-   "risk": 21.379428571428434,
-   "active": false,
-   "wait_bars": 0,
-   "open_ts": 1796997600000,
-   "last_ts": 1796997600000,
-   "bars_held": 0
+   "last_ts": 1797001200000,
+   "bars_held": 22
   }
  ],
  "stats": {
-  "n": 15,
+  "n": 17,
   "win": 5,
   "be": 0,
-  "loss": 10,
+  "loss": 12,
   "timeout": 0,
   "miss": 2,
-  "total_r": 2.26
+  "total_r": 0.26
  },
- "last_scan_h1_ts": 1796997600000,
+ "last_scan_h1_ts": 1797001200000,
  "by_ticker": {
   "NEAR/USDT": {
    "n": 2,
@@ -98,20 +68,20 @@
    "total_r": 0.02
   },
   "BTC/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 1,
-   "total_r": -1.0
-  },
-  "ETH/USDT": {
    "n": 2,
    "pos": 0,
    "win": 0,
    "be": 0,
    "loss": 2,
    "total_r": -2.0
+  },
+  "ETH/USDT": {
+   "n": 3,
+   "pos": 0,
+   "win": 0,
+   "be": 0,
+   "loss": 3,
+   "total_r": -3.0
   },
   "PEPE/USDT": {
    "n": 2,
