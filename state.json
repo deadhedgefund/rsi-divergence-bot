@@ -1,95 +1,13 @@
 {
  "trades": [],
  "stats": {
-  "n": 18,
-  "win": 6,
+  "n": 0,
+  "win": 0,
   "be": 0,
-  "loss": 12,
+  "loss": 0,
   "timeout": 0,
-  "miss": 2,
-  "total_r": 2.54
+  "miss": 0,
+  "total_r": 0.0
  },
- "last_scan_h1_ts": 1797073200000,
- "by_ticker": {
-  "NEAR/USDT": {
-   "n": 2,
-   "pos": 1,
-   "win": 1,
-   "be": 0,
-   "loss": 1,
-   "total_r": 0.44
-  },
-  "LINK/USDT": {
-   "n": 2,
-   "pos": 1,
-   "win": 1,
-   "be": 0,
-   "loss": 1,
-   "total_r": 4.0
-  },
-  "ADA/USDT": {
-   "n": 2,
-   "pos": 2,
-   "win": 2,
-   "be": 0,
-   "loss": 0,
-   "total_r": 5.6
-  },
-  "ZEC/USDT": {
-   "n": 2,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 2,
-   "total_r": -2.0
-  },
-  "SOL/USDT": {
-   "n": 1,
-   "pos": 1,
-   "win": 1,
-   "be": 0,
-   "loss": 0,
-   "total_r": 0.02
-  },
-  "BTC/USDT": {
-   "n": 2,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 2,
-   "total_r": -2.0
-  },
-  "ETH/USDT": {
-   "n": 3,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 3,
-   "total_r": -3.0
-  },
-  "PEPE/USDT": {
-   "n": 2,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 2,
-   "total_r": -1.8
-  },
-  "AVAX/USDT": {
-   "n": 1,
-   "pos": 0,
-   "win": 0,
-   "be": 0,
-   "loss": 1,
-   "total_r": -1.0
-  },
-  "HYPE/USDT": {
-   "n": 1,
-   "pos": 1,
-   "win": 1,
-   "be": 0,
-   "loss": 0,
-   "total_r": 2.28
-  }
- }
+ "last_scan_h1_ts": 0
 }
