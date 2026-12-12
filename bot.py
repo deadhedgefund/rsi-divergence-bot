@@ -7,21 +7,20 @@ import sys
 import json
 from datetime import datetime, timezone
 
-# === НАСТРОЙКИ СТРАТЕГИИ (ВАРИАНТ Б) ===
+# === НАСТРОЙКИ СТРАТЕГИИ (H1 KELTNER 2.2 | МАКС 2 СДЕЛКИ) ===
 TELEGRAM_TOKEN = os.environ.get('TELEGRAM_TOKEN')
 CHAT_ID = os.environ.get('CHAT_ID')
 
-BB_PERIOD = 20
-BB_MULT = 2.0
+EMA_PERIOD = 20
 ATR_PERIOD = 14
-KC_MULT = 1.5               # ширина Келтнера = 3.0 * ATR
-SQUEEZE_BARS = 2            # свечей сжатия подряд перед пробоем
-PULLBACK_ATR = 0.2          # лимитка на микро-откат 0.2 ATR от цены закрытия
-STOP_ATR = 1.5              # начальный стоп 1.5 ATR
-TRAIL_ATR = 2.5             # трейлинг 2.5 ATR от лучшего хая/лоя
+KC_MULT = 2.2               # ширина канала Кельтнера = EMA20 +- 2.2 * ATR
+PULLBACK_ATR = 0.2          # лимитка на микро-откат 0.2 ATR от закрытия часа
+STOP_ATR = 2.0              # начальный стоп 2.0 ATR от закрытия часа
+TRAIL_ATR = 3.0             # трейлинг 3.0 ATR от лучшего хая/лоя
 LIMIT_WAIT_BARS = 2         # лимитка ждёт исполнения до 2 часов
 MIN_RISK_PCT = 0.003        # мин. риск 0.3%
-MAX_HOLD_BARS = 150         # макс. удержание ~6 суток
+MAX_HOLD_BARS = 180         # макс. удержание ~7.5 суток
+MAX_CONCURRENT = 2          # макс. 2 открытые сделки/ордера одновременно
 TRAIL_NOTIFY_STEP_R = 0.30  # шаг уведомления о подтяжке стопа (в R)
 
 STATE_FILE = 'state.json'
@@ -166,12 +165,9 @@ def fetch_h1_with_indicators(exchange, ohlcv_symbol):
         (df['L'] - df['C'].shift(1)).abs(),
     ], axis=1).max(axis=1)
     df['ATR'] = tr.rolling(ATR_PERIOD).mean()
-    df['SMA20'] = df['C'].rolling(BB_PERIOD).mean()
-    std20 = df['C'].rolling(BB_PERIOD).std()
-    df['BB_UP'] = df['SMA20'] + BB_MULT * std20
-    df['BB_DN'] = df['SMA20'] - BB_MULT * std20
-    df['BB_W'] = 2.0 * BB_MULT * std20
-    df['KC_W'] = 2.0 * KC_MULT * df['ATR']
+    df['EMA20'] = df['C'].ewm(span=EMA_PERIOD, adjust=False).mean()
+    df['KC_UP'] = df['EMA20'] + KC_MULT * df['ATR']
+    df['KC_DN'] = df['EMA20'] - KC_MULT * df['ATR']
     return df.dropna().reset_index(drop=True)
 
 
@@ -215,16 +211,17 @@ def update_open_trades(state, exchange, markets):
                 still_open.append(tr)
                 continue
 
+            trail_mult = tr.get('trail_atr', TRAIL_ATR)
             outcome = None
+
             for _, row in new_bars.iterrows():
                 h, l, c, atr = float(row['H']), float(row['L']), float(row['C']), float(row['ATR'])
                 tr['last_ts'] = int(row['ts'])
 
-                # 1) Сделка ещё в ожидании лимитника (PENDING)
+                # 1) Сделка в ожидании лимитника (PENDING)
                 if not tr.get('active', False):
                     tr['wait_bars'] = tr.get('wait_bars', 0) + 1
 
-                    # Честное касание цены входа
                     if tr['direction'] == 'ЛОНГ':
                         if l <= tr['entry']:
                             tr['active'] = True
@@ -258,7 +255,7 @@ def update_open_trades(state, exchange, markets):
                         outcome = (status, r_val, reason)
                         break
                     tr['best'] = max(tr['best'], h)
-                    tr['stop'] = max(tr['stop'], tr['best'] - TRAIL_ATR * atr)
+                    tr['stop'] = max(tr['stop'], tr['best'] - trail_mult * atr)
                 else:
                     if h >= tr['stop']:
                         r_val = round((tr['entry'] - tr['stop']) / tr['risk'], 2)
@@ -267,9 +264,8 @@ def update_open_trades(state, exchange, markets):
                         outcome = (status, r_val, reason)
                         break
                     tr['best'] = min(tr['best'], l)
-                    tr['stop'] = min(tr['stop'], tr['best'] + TRAIL_ATR * atr)
+                    tr['stop'] = min(tr['stop'], tr['best'] + trail_mult * atr)
 
-                # Таймаут удержания
                 if tr['bars_held'] >= MAX_HOLD_BARS:
                     r_val = round(((c - tr['entry']) / tr['risk'] if tr['direction'] == 'ЛОНГ' else (tr['entry'] - c) / tr['risk']), 2)
                     status = 'WIN' if r_val > 0 else ('BE' if r_val == 0 else 'LOSS')
@@ -277,7 +273,6 @@ def update_open_trades(state, exchange, markets):
                     break
 
             if outcome is None:
-                # Если сделка активна — проверяем сдвиг трейлинга для уведомления
                 if tr.get('active', False):
                     notified_stop = tr.get('notified_stop', tr['stop'])
                     if tr['direction'] == 'ЛОНГ':
@@ -352,7 +347,7 @@ def update_open_trades(state, exchange, markets):
 # ---------- ГЛАВНЫЙ ЦИКЛ ----------
 def scan_market():
     now_utc = datetime.now(timezone.utc)
-    print(f"🔍 [CRYPTO H1 Squeeze Вариант Б] Сканирование: {now_utc.isoformat()}")
+    print(f"🔍 [CRYPTO H1 Keltner {KC_MULT} | Макс {MAX_CONCURRENT}] Сканирование: {now_utc.isoformat()}")
     state = load_state()
     exchange = ccxt.okx({'enableRateLimit': True})
     markets = exchange.load_markets()
@@ -378,6 +373,12 @@ def scan_market():
         save_state(state)
         return
 
+    if len(state['trades']) >= MAX_CONCURRENT:
+        print(f"⏸️ Достигнут лимит одновременных сделок ({len(state['trades'])}/{MAX_CONCURRENT}), новые входы пропускаем")
+        state['last_scan_h1_ts'] = last_closed_h1_open
+        save_state(state)
+        return
+
     print(f"📊 Выборка: {TESTED_TICKERS}")
     open_keys = {(t['ticker'], t['direction']) for t in state['trades']}
     new_signals = []
@@ -389,7 +390,7 @@ def scan_market():
                 continue
 
             df = fetch_h1_with_indicators(exchange, ohlcv_symbol)
-            if df is None or len(df) < SQUEEZE_BARS + 3:
+            if df is None or len(df) < 5:
                 continue
 
             if int(df['ts'].iloc[-1]) != last_closed_h1_open:
@@ -400,17 +401,15 @@ def scan_market():
                 continue
             h4_trend, _, _ = h4_info
 
-            # Проверка сжатия на 2 предыдущих свечах
-            sq_slice = df.iloc[-(SQUEEZE_BARS + 1):-1]
-            if not bool((sq_slice['BB_W'] < sq_slice['KC_W']).all()):
-                continue
-
             last = df.iloc[-1]
+            prev = df.iloc[-2]
             c, atr = float(last['C']), float(last['ATR'])
-            bb_up, bb_dn = float(last['BB_UP']), float(last['BB_DN'])
+            kc_up, kc_dn = float(last['KC_UP']), float(last['KC_DN'])
+            prev_c = float(prev['C'])
+            prev_kc_up, prev_kc_dn = float(prev['KC_UP']), float(prev['KC_DN'])
 
-            # Расчёт цены входа (микро-откат 0.2 ATR) и стопа
-            if c > bb_up and h4_trend == 'UP':
+            # Пробой канала Кельтнера 2.2 ATR по тренду H4
+            if c > kc_up and prev_c <= prev_kc_up and h4_trend == 'UP':
                 entry = c - PULLBACK_ATR * atr
                 stop = c - STOP_ATR * atr
                 risk = entry - stop
@@ -418,11 +417,10 @@ def scan_market():
                     new_signals.append({
                         'ticker': ticker, 'ohlcv_symbol': ohlcv_symbol,
                         'direction': 'ЛОНГ', 'entry': entry, 'stop': stop,
-                        'risk': risk, 'atr': atr, 'close_price': c,
-                        'ts': int(last['ts']),
+                        'risk': risk, 'close_price': c, 'ts': int(last['ts']),
                     })
 
-            elif c < bb_dn and h4_trend == 'DOWN':
+            elif c < kc_dn and prev_c >= prev_kc_dn and h4_trend == 'DOWN':
                 entry = c + PULLBACK_ATR * atr
                 stop = c + STOP_ATR * atr
                 risk = stop - entry
@@ -430,20 +428,22 @@ def scan_market():
                     new_signals.append({
                         'ticker': ticker, 'ohlcv_symbol': ohlcv_symbol,
                         'direction': 'ШОРТ', 'entry': entry, 'stop': stop,
-                        'risk': risk, 'atr': atr, 'close_price': c,
-                        'ts': int(last['ts']),
+                        'risk': risk, 'close_price': c, 'ts': int(last['ts']),
                     })
         except Exception as e:
             print(f"❌ Ошибка {ticker}: {e}")
 
     for sig in new_signals:
+        if len(state['trades']) >= MAX_CONCURRENT:
+            print(f"⏭️ Пропуск {sig['ticker']}: достигнут лимит {MAX_CONCURRENT} одновременных сделок")
+            break
         if (sig['ticker'], sig['direction']) in open_keys:
             print(f"⏭️ Пропуск: по {sig['ticker']} уже есть ордер/сделка")
             continue
 
         market_label = "OKX Swap" if sig['ohlcv_symbol'].endswith(':USDT') else "OKX"
         dir_emoji = "📈" if sig['direction'] == 'ЛОНГ' else "📉"
-        msg = f"""{dir_emoji} <b>SQUEEZE BREAKOUT [H1]</b>
+        msg = f"""{dir_emoji} <b>KELTNER BREAKOUT [H1]</b>
 
 💰 <b>{sig['ticker']}</b>
 📊 Направление: <b>{sig['direction']}</b> (по тренду H4)
@@ -455,7 +455,7 @@ def scan_market():
 ⏳ Лимитка активна: до 2 часов
 ⏰ {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}
 
-<i>Данные: {market_label} | H1 Вариант Б. Ордер активируется при откате до лимитника.</i>"""
+<i>Данные: {market_label} | H1 Keltner {KC_MULT} (макс. {MAX_CONCURRENT} сделки). Ордер активируется при откате до лимитника.</i>"""
         send_telegram(msg)
         state['trades'].append({
             'ticker': sig['ticker'],
@@ -466,6 +466,7 @@ def scan_market():
             'notified_stop': sig['stop'],
             'best': sig['entry'],
             'risk': sig['risk'],
+            'trail_atr': TRAIL_ATR,
             'active': False,
             'wait_bars': 0,
             'open_ts': sig['ts'],
@@ -475,11 +476,11 @@ def scan_market():
         open_keys.add((sig['ticker'], sig['direction']))
 
     if not new_signals:
-        print("📭 Новых сигналов пробоя сжатия не найдено")
+        print("📭 Новых сигналов пробоя Кельтнера не найдено")
 
     state['last_scan_h1_ts'] = last_closed_h1_open
     save_state(state)
-    print(f"💾 {STATE_FILE}: в работе {len(state['trades'])}, закрыто {state['stats']['n']}, суммарно {state['stats']['total_r']:+.2f}R")
+    print(f"💾 {STATE_FILE}: в работе {len(state['trades'])}/{MAX_CONCURRENT}, закрыто {state['stats']['n']}, суммарно {state['stats']['total_r']:+.2f}R")
 
 
 if __name__ == '__main__':
